@@ -1,0 +1,291 @@
+"""Action buttons: Fold, Check/Call, Raise, All-In controls with bet presets and manual input."""
+from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QPushButton,
+                              QSlider, QLabel, QSpinBox)
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QFont
+
+
+# Preset bet sizes: (label, pot_fraction)
+BET_PRESETS = [
+    ("1/3", 0.33),
+    ("1/2", 0.50),
+    ("2/3", 0.67),
+    ("3/4", 0.75),
+    ("Pot", 1.00),
+    ("1.2x", 1.20),
+]
+
+
+class ActionButtons(QWidget):
+    """Poker action buttons with raise slider, presets, and manual input."""
+
+    fold_clicked = pyqtSignal()
+    check_clicked = pyqtSignal()
+    call_clicked = pyqtSignal(int)  # call amount
+    raise_clicked = pyqtSignal(int)  # raise total
+    all_in_clicked = pyqtSignal()
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._call_amount = 0
+        self._min_raise = 0
+        self._max_raise = 0
+        self._can_check = False
+        self._pot = 0
+        self._preset_buttons: list[QPushButton] = []
+        self._setup_ui()
+
+    def _setup_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setSpacing(3)
+        layout.setContentsMargins(8, 4, 8, 4)
+
+        # Row 1: Slider + amount display + manual input
+        slider_row = QHBoxLayout()
+        slider_row.addWidget(QLabel("Raise:"))
+        self._raise_slider = QSlider(Qt.Orientation.Horizontal)
+        self._raise_slider.setMinimum(0)
+        self._raise_slider.setMaximum(100)
+        self._raise_slider.setValue(0)
+        self._raise_slider.valueChanged.connect(self._on_slider_change)
+        slider_row.addWidget(self._raise_slider, stretch=1)
+
+        self._raise_label = QLabel("$0")
+        self._raise_label.setFixedWidth(55)
+        self._raise_label.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
+        self._raise_label.setStyleSheet("color: #f39c12;")
+        slider_row.addWidget(self._raise_label)
+
+        # Manual input
+        self._manual_input = QSpinBox()
+        self._manual_input.setRange(0, 99999)
+        self._manual_input.setPrefix("$")
+        self._manual_input.setFixedWidth(80)
+        self._manual_input.setFixedHeight(24)
+        self._manual_input.setFont(QFont("Segoe UI", 9))
+        self._manual_input.setStyleSheet(
+            "QSpinBox { background: #2c3e50; color: #ecf0f1; border: 1px solid #555; border-radius: 3px; }"
+        )
+        self._manual_input.valueChanged.connect(self._on_manual_input)
+        slider_row.addWidget(self._manual_input)
+
+        layout.addLayout(slider_row)
+
+        # Row 2: Preset bet-size buttons
+        preset_row = QHBoxLayout()
+        preset_row.setSpacing(3)
+        for label, pct in BET_PRESETS:
+            btn = QPushButton(label)
+            btn.setFixedHeight(26)
+            btn.setFixedWidth(42)
+            btn.setFont(QFont("Segoe UI", 8))
+            btn.setStyleSheet(self._preset_style())
+            btn.clicked.connect(lambda checked, p=pct: self._set_raise_pct(p))
+            self._preset_buttons.append(btn)
+            preset_row.addWidget(btn)
+        # Confirm manual raise button
+        self._btn_manual_confirm = QPushButton("Set")
+        self._btn_manual_confirm.setFixedHeight(26)
+        self._btn_manual_confirm.setFixedWidth(42)
+        self._btn_manual_confirm.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
+        self._btn_manual_confirm.setStyleSheet(self._confirm_style())
+        self._btn_manual_confirm.clicked.connect(self._on_manual_confirm)
+        preset_row.addWidget(self._btn_manual_confirm)
+        preset_row.addStretch()
+        layout.addLayout(preset_row)
+
+        # Row 3: Main action buttons
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(6)
+
+        self._btn_fold = QPushButton("Fold")
+        self._btn_fold.setFixedHeight(38)
+        self._btn_fold.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        self._btn_fold.setStyleSheet(self._fold_style())
+        self._btn_fold.clicked.connect(self.fold_clicked.emit)
+
+        self._btn_check_call = QPushButton("Check")
+        self._btn_check_call.setFixedHeight(38)
+        self._btn_check_call.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        self._btn_check_call.setStyleSheet(self._check_call_style())
+        self._btn_check_call.clicked.connect(self._on_check_call)
+
+        self._btn_raise = QPushButton("Raise")
+        self._btn_raise.setFixedHeight(38)
+        self._btn_raise.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        self._btn_raise.setStyleSheet(self._raise_style())
+        self._btn_raise.clicked.connect(self._on_raise)
+
+        self._btn_allin = QPushButton("All-In")
+        self._btn_allin.setFixedHeight(38)
+        self._btn_allin.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        self._btn_allin.setStyleSheet(self._allin_style())
+        self._btn_allin.clicked.connect(self.all_in_clicked.emit)
+
+        btn_row.addWidget(self._btn_fold)
+        btn_row.addWidget(self._btn_check_call)
+        btn_row.addWidget(self._btn_raise)
+        btn_row.addWidget(self._btn_allin)
+        layout.addLayout(btn_row)
+
+        self.setFixedHeight(115)
+
+    def set_actions(self, can_fold: bool = True, can_check: bool = False,
+                    call_amount: int = 0, min_raise: int = 0,
+                    max_raise: int = 0, can_all_in: bool = True,
+                    pot: int = 0):
+        """Update available actions based on game state."""
+        self._can_check = can_check
+        self._call_amount = call_amount
+        self._min_raise = min_raise
+        self._max_raise = max_raise
+        self._pot = pot
+
+        self._btn_fold.setEnabled(can_fold)
+        self._btn_check_call.setText("Check" if can_check else f"Call ${call_amount}")
+        self._btn_check_call.setEnabled(True)
+
+        can_raise = max_raise > 0
+        self._btn_raise.setEnabled(can_raise)
+        self._raise_slider.setEnabled(can_raise)
+        if can_raise:
+            self._raise_slider.setMinimum(min_raise)
+            self._raise_slider.setMaximum(max_raise)
+            self._raise_slider.setValue(min_raise)
+            self._manual_input.setRange(min_raise, max_raise)
+            self._manual_input.setValue(min_raise)
+            self._update_raise_label(min_raise)
+
+        self._btn_allin.setEnabled(can_all_in)
+        self._update_preset_labels(pot)
+
+    def get_preset_amounts(self) -> list[dict]:
+        """Return the current preset amounts for keyboard shortcuts."""
+        results = []
+        for (_, pct), btn in zip(BET_PRESETS, self._preset_buttons):
+            if self._pot > 0 and btn.isEnabled():
+                results.append({"pct": pct, "amount": int(self._pot * pct)})
+        return results
+
+    def action_fold(self):
+        if self._btn_fold.isEnabled():
+            self.fold_clicked.emit()
+
+    def action_check_call(self):
+        if self._btn_check_call.isEnabled():
+            self._on_check_call()
+
+    def action_raise(self):
+        if self._btn_raise.isEnabled():
+            self._on_raise()
+
+    def action_all_in(self):
+        if self._btn_allin.isEnabled():
+            self.all_in_clicked.emit()
+
+    def action_bet_preset(self, index: int):
+        """Activate preset by index (0-5)."""
+        if 0 <= index < len(BET_PRESETS) and self._preset_buttons[index].isEnabled():
+            _, pct = BET_PRESETS[index]
+            self._set_raise_pct(pct)
+            if self._btn_raise.isEnabled():
+                self._on_raise()
+
+    def _on_check_call(self):
+        if self._can_check:
+            self.check_clicked.emit()
+        else:
+            self.call_clicked.emit(self._call_amount)
+
+    def _on_raise(self):
+        self.raise_clicked.emit(self._manual_input.value())
+
+    def _on_slider_change(self, value: int):
+        self._update_raise_label(value)
+        # Sync manual input
+        self._manual_input.blockSignals(True)
+        self._manual_input.setValue(value)
+        self._manual_input.blockSignals(False)
+
+    def _on_manual_input(self, value: int):
+        # Sync slider
+        self._raise_slider.blockSignals(True)
+        self._raise_slider.setValue(value)
+        self._raise_slider.blockSignals(False)
+        self._update_raise_label(value)
+
+    def _on_manual_confirm(self):
+        if self._btn_raise.isEnabled():
+            self.raise_clicked.emit(self._manual_input.value())
+
+    def _set_raise_pct(self, pct: float):
+        if self._pot <= 0:
+            return
+        amount = int(self._pot * pct)
+        amount = max(self._min_raise, min(amount, self._max_raise))
+        self._raise_slider.setValue(amount)
+        self._manual_input.setValue(amount)
+
+    def _update_raise_label(self, value: int):
+        pot_pct = f" ({value * 100 // self._pot}%)" if self._pot > 0 else ""
+        self._raise_label.setText(f"${value}{pot_pct}")
+
+    def _update_preset_labels(self, pot: int):
+        """Update preset button labels with actual amounts."""
+        for btn, (label, pct) in zip(self._preset_buttons, BET_PRESETS):
+            if pot > 0:
+                amount = int(pot * pct)
+                enabled = self._min_raise <= amount <= self._max_raise
+                btn.setText(f"{label}\n${amount}")
+                btn.setEnabled(enabled and self._btn_raise.isEnabled())
+            else:
+                btn.setEnabled(False)
+
+    @staticmethod
+    def _fold_style():
+        return """QPushButton { background-color: #c0392b; color: white; border-radius: 4px; }
+                   QPushButton:hover { background-color: #e74c3c; }
+                   QPushButton:disabled { background-color: #555; color: #888; }"""
+
+    @staticmethod
+    def _check_call_style():
+        return """QPushButton { background-color: #27ae60; color: white; border-radius: 4px; }
+                   QPushButton:hover { background-color: #2ecc71; }
+                   QPushButton:disabled { background-color: #555; color: #888; }"""
+
+    @staticmethod
+    def _raise_style():
+        return """QPushButton { background-color: #d35400; color: white; border-radius: 4px; }
+                   QPushButton:hover { background-color: #e67e22; }
+                   QPushButton:disabled { background-color: #555; color: #888; }"""
+
+    @staticmethod
+    def _allin_style():
+        return """QPushButton { background-color: #8e44ad; color: white; border-radius: 4px; }
+                   QPushButton:hover { background-color: #9b59b6; }
+                   QPushButton:disabled { background-color: #555; color: #888; }"""
+
+    @staticmethod
+    def _preset_style():
+        return """QPushButton { background-color: #2c3e50; color: #bdc3c7; border: 1px solid #555;
+                               border-radius: 3px; }
+                   QPushButton:hover { background-color: #34495e; color: #ecf0f1; }
+                   QPushButton:disabled { background-color: #1a1a2e; color: #555; border-color: #333; }"""
+
+    @staticmethod
+    def _confirm_style():
+        return """QPushButton { background-color: #2980b9; color: white; border: 1px solid #3498db;
+                               border-radius: 3px; font-weight: bold; }
+                   QPushButton:hover { background-color: #3498db; }
+                   QPushButton:disabled { background-color: #555; color: #888; }"""
+
+    def disable_all(self):
+        self._btn_fold.setEnabled(False)
+        self._btn_check_call.setEnabled(False)
+        self._btn_raise.setEnabled(False)
+        self._btn_allin.setEnabled(False)
+        self._raise_slider.setEnabled(False)
+        self._manual_input.setEnabled(False)
+        self._btn_manual_confirm.setEnabled(False)
+        for btn in self._preset_buttons:
+            btn.setEnabled(False)

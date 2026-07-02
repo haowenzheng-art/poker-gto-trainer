@@ -1,0 +1,379 @@
+"""Game client: bridges the engine and UI via Qt signals.
+
+Wraps the existing Table/GTOBot engine without modifying them,
+emitting Qt signals for UI updates.
+"""
+from PyQt6.QtCore import QObject, pyqtSignal, QTimer
+
+from engine.table import Table
+from models.action import Action, ActionType
+from bot.gto_bot import GTOBot
+from strategy.loader import StrategyLoader
+from database.session import GameSession
+
+
+class GameClient(QObject):
+    """Mediates between the poker engine and the Qt UI."""
+
+    # Signals emitted when game state changes
+    hand_started = pyqtSignal(dict)       # {hand_number, num_players, ...}
+    action_processed = pyqtSignal(dict)   # {seat, action, amount, ...}
+    street_changed = pyqtSignal(str)      # "preflop", "flop", "turn", "river"
+    hand_ended = pyqtSignal(dict)         # {winner, pot_size, hero_change, ...}
+    state_updated = pyqtSignal(dict)      # full state snapshot for UI refresh
+    bot_deciding = pyqtSignal(int)        # seat of bot currently deciding
+    hero_turn = pyqtSignal(dict)          # {available_actions, gto_hint}
+    bot_action = pyqtSignal(dict)          # {seat, action_type, amount, position}
+    player_folded = pyqtSignal(int)         # seat
+    # Animation signals
+    card_dealt = pyqtSignal(dict)           # {seat, card_index, card_str}
+    chips_bet = pyqtSignal(dict)            # {seat, amount, action_type}
+    chips_to_pot = pyqtSignal(dict)         # {amount}
+    winner_collects_pot = pyqtSignal(dict)   # {winner_seat, amount}
+    showdown_cards = pyqtSignal(dict)        # {seat: [card1, card2], ...}
+
+    def __init__(self, num_players: int = 6, stack_bb: int = 100,
+                 parent: QObject | None = None):
+        super().__init__(parent)
+        self._num_players = num_players
+        self._stack_bb = stack_bb
+        self._table: Table | None = None
+        self._bots: dict[int, GTOBot] = {}
+        self._shared_loader = StrategyLoader.get_shared()
+        self._session: GameSession | None = None
+        self._hand_decisions: list[dict] = []
+        self._previous_street = ""  # Track street changes for animation
+
+        # Card dealing animation
+        self._card_deal_timer = QTimer()
+        self._card_deal_timer.timeout.connect(self._deal_next_card)
+        self._card_deal_timer.setSingleShot(True)
+        self._dealing_cards = False
+        self._deal_sequence: list[dict] = []
+        self._deal_index = 0
+
+    def new_game(self):
+        """Start a new game session."""
+        self._table = Table(num_players=self._num_players, stack_bb=self._stack_bb)
+        self._shared_loader.warmup(num_players=self._num_players,
+                                    stack_depth=f"{self._stack_bb}bb")
+        self._bots = {}
+        for p in self._table.state.players:
+            if not p.is_human:
+                self._bots[p.seat] = GTOBot(p, loader=self._shared_loader)
+        self._session = GameSession(num_players=self._num_players,
+                                     stack_depth=f"{self._stack_bb}bb")
+
+    def start_hand(self):
+        """Deal a new hand with animation."""
+        if not self._table:
+            self.new_game()
+        self._hand_decisions = []
+        state = self._table.start_hand()
+        if self._session:
+            self._session.start_hand()
+        self.hand_started.emit({
+            "hand_number": self._table.hand_number,
+            "num_players": self._num_players,
+        })
+        self._emit_state()
+
+        # Start card dealing animation
+        self._dealing_cards = True
+        self._deal_sequence = []
+        self._deal_index = 0
+        self._deal_next_card()
+
+    def process_hero_action(self, action: Action):
+        """Process a hero action from the UI."""
+        if not self._table or self._table.state.is_hand_over:
+            return
+        state = self._table.state
+        self._record_decision(0, action, "hero")
+
+        # Emit chips bet signal for betting actions
+        if action.type.value in ("bet", "raise", "call", "all-in"):
+            self.chips_bet.emit({
+                "seat": 0,
+                "amount": action.amount or 0,
+                "action_type": action.type.value,
+            })
+
+        state = self._table.process_action(action)
+        self._emit_state()
+        if not state.is_hand_over:
+            self._advance_to_next_actor()
+        else:
+            self._end_hand()
+
+    def set_num_players(self, n: int):
+        self._num_players = n
+
+    def get_state_snapshot(self) -> dict:
+        """Return a serializable snapshot of the current game state."""
+        if not self._table:
+            return {}
+        s = self._table.state
+        return {
+            "round": s.round,
+            "is_hand_over": s.is_hand_over,
+            "pot": s.pot,
+            "current_bet": s.current_bet,
+            "current_seat": s.current_seat,
+            "dealer_seat": s.dealer_seat,
+            "community_cards": [self._card_str(c) for c in s.community_cards],
+            "players": [
+                {
+                    "seat": p.seat,
+                    "name": p.name,
+                    "stack": p.stack,
+                    "is_active": p.is_active,
+                    "is_all_in": p.is_all_in,
+                    "current_bet": p.current_bet,
+                    "is_human": p.is_human,
+                    "has_acted": p.has_acted,
+                    "hand": (self._card_str(p.hand[0]), self._card_str(p.hand[1]))
+                            if p.hand and p.is_human else None,
+                    "position": self._table.get_position_name(p.seat),
+                }
+                for p in s.players
+            ],
+        }
+
+    def _advance_to_next_actor(self):
+        """Process only the next actor, not all bots at once."""
+        if not self._table:
+            return
+        state = self._table.state
+
+        current = state.get_player_at_seat(state.current_seat)
+        if not current or not current.can_act():
+            return
+
+        if current.is_human:
+            # Hero's turn
+            available = self._table.get_available_actions()
+            pos_name = self._table.get_position_name(current.seat)
+            gto_hint = self._get_gto_hint(current, available, pos_name)
+            self.hero_turn.emit({
+                "available_actions": [(a.type.value, a.amount) for a in available],
+                "gto_hint": gto_hint,
+                "position": pos_name,
+                "current_bet": state.current_bet,
+                "pot": state.pot,
+            })
+        else:
+            # Bot's turn - only process one bot action
+            bot = self._bots.get(current.seat)
+            if not bot:
+                bot = GTOBot(current, loader=self._shared_loader)
+
+            self.bot_deciding.emit(current.seat)
+            available = self._table.get_available_actions()
+            pos_name = self._table.get_position_name(current.seat)
+            action = bot.decide(state, available, pos_name)
+
+            # Emit bot action signal
+            self.bot_action.emit({
+                "seat": current.seat,
+                "action_type": action.type.value,
+                "amount": action.amount,
+                "position": pos_name,
+            })
+
+            # Emit chips bet signal for betting actions
+            if action.type.value in ("bet", "raise", "call", "all-in"):
+                self.chips_bet.emit({
+                    "seat": current.seat,
+                    "amount": action.amount or 0,
+                    "action_type": action.type.value,
+                })
+
+            # Process action
+            state = self._table.process_action(action)
+            self._record_decision(current.seat, action, bot.last_source)
+            self._emit_state()
+
+            # Check if hand over
+            if state.is_hand_over:
+                self._end_hand()
+
+    def _end_hand(self):
+        if not self._table:
+            return
+        results = self._table.get_showdown_results()
+        hero = self._table.hero
+        hero_change = hero.stack - (self._stack_bb * self._table.bb_amount)
+        winner_name = ""
+        winner_seat = 0
+        pot_size = self._table.state.pot
+
+        if results and results.get("distributions"):
+            dist = results["distributions"][0]
+            winner_seat = dist["winners"][0]
+            for p in self._table.state.players:
+                if p.seat == winner_seat:
+                    winner_name = p.name
+                    break
+
+        # Build bot summary for the dialog — include revealed hands
+        bot_cards = {}
+        for p in self._table.state.players:
+            if not p.is_human and p.hand:
+                bot_cards[p.seat] = (
+                    self._card_str(p.hand[0]), self._card_str(p.hand[1]))
+
+        if self._session:
+            self._session.end_hand(winner=winner_name, pot_size=pot_size,
+                                    hero_stack_change=hero_change)
+
+        # Emit winner collects pot signal
+        self.winner_collects_pot.emit({
+            "winner_seat": winner_seat,
+            "amount": pot_size,
+        })
+
+        # Emit showdown cards signal
+        showdown_data = {
+            "bot_cards": bot_cards,
+        }
+        if hero.hand:
+            showdown_data["hero_cards"] = (
+                self._card_str(hero.hand[0]),
+                self._card_str(hero.hand[1]),
+            )
+        self.showdown_cards.emit(showdown_data)
+
+        self.hand_ended.emit({
+            "winner": winner_name,
+            "pot_size": pot_size,
+            "hero_stack_change": hero_change,
+            "results": results,
+            "decisions": list(self._hand_decisions),
+            "bot_cards": bot_cards,
+        })
+
+    def _emit_state(self):
+        snapshot = self.get_state_snapshot()
+        self.state_updated.emit(snapshot)
+
+        # Detect street changes and emit signals for animation
+        current_street = snapshot.get("round", "")
+        if self._previous_street != current_street and current_street:
+            # Street changed - emit signals
+            self.street_changed.emit(current_street)
+
+            # Emit chips_to_pot signal when street changes (not at showdown)
+            if current_street != "showdown":
+                self.chips_to_pot.emit({
+                    "amount": snapshot.get("pot", 0),
+                })
+
+            self._previous_street = current_street
+
+        # Reset previous street when hand starts
+        if current_street == "":
+            self._previous_street = ""
+
+    def _get_gto_hint(self, player, available, pos_name) -> dict | None:
+        if not available:
+            return None
+        try:
+            bot = GTOBot(player, loader=self._shared_loader)
+            state = self._table.state
+            from bot.strategy_query import build_query
+            from bot.fallback import _hand_key
+            query = build_query(state, player, pos_name)
+            result = self._shared_loader.query_action(
+                hand_name=query.hand_name, position=query.position,
+                num_players=query.num_players, stack_depth=query.stack_depth,
+                scenario=query.scenario,
+            )
+            return result
+        except Exception:
+            return None
+
+    def _record_decision(self, seat: int, action: Action, source: str):
+        if not self._table:
+            return
+        state = self._table.state
+        pos_name = self._table.get_position_name(seat)
+        player = state.get_player_at_seat(seat)
+        hand_str = ""
+        if player and player.hand:
+            from bot.fallback import _hand_key
+            hand_str = _hand_key(player.hand)
+
+        # Collect for dialog display
+        self._hand_decisions.append({
+            "seat": seat,
+            "name": player.name if player else f"Seat{seat}",
+            "position": pos_name,
+            "street": state.round,
+            "hand": hand_str,
+            "action": action.type.value,
+            "amount": action.amount,
+            "source": source,
+            "is_human": player.is_human if player else False,
+            "pot": state.pot,
+        })
+
+        if self._session:
+            self._session.record_decision(
+                player_seat=seat,
+                position=pos_name,
+                street=state.round,
+                action_taken=action.type.value,
+                action_amount=action.amount,
+                hand=hand_str,
+                decision_source=source,
+            )
+
+    @staticmethod
+    def _card_str(card_int) -> str:
+        """Convert a treys card int to display string like 'As'."""
+        from engine.deck import card_str
+        return card_str(card_int)
+
+    def _deal_next_card(self):
+        """Deal one card at a time to each player."""
+        if not self._table or not self._dealing_cards:
+            return
+        state = self._table.state
+
+        # Build deal sequence if not already done
+        if not self._deal_sequence:
+            # Order: SB -> BB -> ... -> BTN (clockwise from SB)
+            # Each player gets card 1, then card 2
+            sb_seat = state.sb_seat
+            n = self._num_players
+
+            for card_idx in range(2):  # Card 1 and Card 2
+                for i in range(n):
+                    seat = (sb_seat + i) % n
+                    self._deal_sequence.append({
+                        "seat": seat,
+                        "card_index": card_idx,
+                        "card_str": self._card_str(state.players[seat].hand[card_idx]),
+                    })
+
+        # Deal next card in sequence
+        if self._deal_index < len(self._deal_sequence):
+            deal_info = self._deal_sequence[self._deal_index]
+            self.card_dealt.emit(deal_info)
+            self._deal_index += 1
+
+            # Schedule next card (0.2s delay between cards)
+            if self._deal_index < len(self._deal_sequence):
+                self._card_deal_timer.start(200)
+            else:
+                # All cards dealt, start preflop
+                self._dealing_cards = False
+                self._deal_sequence = []
+                self._deal_index = 0
+                self._advance_to_next_actor()
+        else:
+            # Reset state
+            self._dealing_cards = False
+            self._deal_sequence = []
+            self._deal_index = 0

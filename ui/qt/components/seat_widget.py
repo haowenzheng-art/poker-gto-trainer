@@ -1,0 +1,390 @@
+"""Seat widget: displays a player as a circular badge with cards, chips, and status.
+
+Redesigned with:
+- Circular badge design
+- Glowing border effects
+- Avatar/name display
+- Compact card layout
+- Action indicators
+- Chip stack integration
+"""
+from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer
+from PyQt6.QtGui import QColor, QFont, QPen, QRadialGradient, QPainter
+
+from ui.qt.components.card_widget import CardWidget
+from ui.qt.styles.theme import theme
+
+# Seat dimensions
+SEAT_SIZE = 100
+AVATAR_SIZE = 40
+CARD_SIZE_W = 50
+CARD_SIZE_H = 72
+
+
+class CircularBadge(QWidget):
+    """A circular badge container for player info."""
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._is_hero = False
+        self._is_active = True
+        self._is_current = False
+        self._glow_intensity = 0.0
+        self.setFixedSize(SEAT_SIZE, SEAT_SIZE + 50)
+
+    def set_state(self, is_hero: bool, is_active: bool, is_current: bool):
+        """Update badge state."""
+        self._is_hero = is_hero
+        self._is_active = is_active
+        self._is_current = is_current
+        self.update()
+
+    def paintEvent(self, event):
+        """Paint circular badge with glow effects."""
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        cx, cy = SEAT_SIZE / 2, SEAT_SIZE / 2
+        radius = 40
+
+        # Get border style
+        border_color, border_width, has_glow = theme.get_seat_border_style(
+            self._is_hero, self._is_current, self._is_active
+        )
+        bg_color = theme.get_seat_background(self._is_hero, self._is_current)
+
+        # Draw glow if active
+        if has_glow:
+            self._draw_glow(painter, cx, cy, border_color)
+
+        # Draw background circle
+        bg_gradient = QRadialGradient(cx, cy, radius)
+        bg_gradient.setColorAt(0.0, QColor(bg_color).lighter(120))
+        bg_gradient.setColorAt(1.0, QColor(bg_color))
+        painter.setPen(QPen(QColor(border_color), border_width))
+        painter.setBrush(bg_gradient)
+        painter.drawEllipse(int(cx - radius), int(cy - radius), radius * 2, radius * 2)
+
+        # Draw inner border (ring effect)
+        if self._is_current:
+            inner_radius = radius - 8
+            painter.setPen(QPen(QColor(theme.colors.status_current), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(int(cx - inner_radius), int(cy - inner_radius),
+                           inner_radius * 2, inner_radius * 2)
+
+        painter.end()
+
+    def _draw_glow(self, painter: QPainter, cx: float, cy: float, color: str):
+        """Draw glowing effect around badge."""
+        ox, oy, blur, glow_color = theme.shadow.glow_hero if self._is_hero else theme.shadow.glow_current
+
+        glow_qcolor = QColor(glow_color)
+
+        # Draw multiple layers for soft glow
+        for i in range(3):
+            radius = 40 + (3 - i) * 8
+            alpha = int(255 / (i + 1) * 0.15)
+            glow_qcolor.setAlpha(alpha)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(glow_qcolor)
+            painter.drawEllipse(int(cx - radius), int(cy - radius), radius * 2, radius * 2)
+
+
+class SeatWidget(QWidget):
+    """A player seat at poker table - circular badge design."""
+
+    clicked = pyqtSignal(int)  # seat number
+
+    def __init__(self, seat: int, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._seat = seat
+        self._is_hero = False
+        self._is_active = True
+        self._is_folded = False
+        self._is_current = False
+        self._position = ""
+        self._name = ""
+        self._stack = 0
+        self._current_bet = 0
+        self._last_action = ""
+        self._face_up = False
+
+        self._setup_ui()
+
+    def _setup_ui(self):
+        """Setup circular badge layout."""
+        layout = QVBoxLayout(self)
+        layout.setSpacing(0)
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        # Position badge (small, top-left)
+        self._pos_badge = QLabel("")
+        self._pos_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._pos_badge.setFixedSize(40, 20)
+        pos_font = QFont("Inter", 8, QFont.Weight.Bold)
+        self._pos_badge.setFont(pos_font)
+        self._pos_badge.setStyleSheet(f"""
+            QLabel {{
+                background-color: {theme.colors.bg_primary};
+                color: {theme.colors.status_current};
+                border-radius: 10px;
+                border: 1px solid {theme.colors.status_current};
+            }}
+        """)
+        layout.addWidget(self._pos_badge, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+
+        # Main badge area
+        badge_layout = QVBoxLayout()
+        badge_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        badge_layout.setSpacing(4)
+        layout.addLayout(badge_layout)
+
+        # Circular badge widget
+        self._badge = CircularBadge(self)
+        badge_layout.addWidget(self._badge, 0, Qt.AlignmentFlag.AlignCenter)
+
+        # Player name (below badge)
+        self._name_label = QLabel("")
+        self._name_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._name_label.setFont(QFont("Inter", 10, QFont.Weight.Medium))
+        badge_layout.addWidget(self._name_label)
+
+        # Stack display
+        self._stack_label = QLabel("")
+        self._stack_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        stack_font = QFont("Inter", 9, QFont.Weight.Bold)
+        self._stack_label.setFont(stack_font)
+        badge_layout.addWidget(self._stack_label)
+
+        # Bet amount (compact, inline)
+        bet_layout = QHBoxLayout()
+        bet_layout.setSpacing(2)
+        bet_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._bet_label = QLabel("")
+        self._bet_label.setFont(QFont("Inter", 8))
+        bet_layout.addWidget(self._bet_label)
+        badge_layout.addLayout(bet_layout)
+
+        # Action indicator
+        self._action_label = QLabel("")
+        self._action_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._action_label.setFont(QFont("Inter", 8, QFont.Weight.Bold))
+        badge_layout.addWidget(self._action_label)
+
+        # Chips display overlay
+        self._chips_label = QLabel("")
+        self._chips_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._chips_label.setFont(QFont("Inter", 11, QFont.Weight.Bold))
+        self._chips_label.hide()
+        layout.addWidget(self._chips_label, 0, Qt.AlignmentFlag.AlignCenter)
+
+        # Win display overlay
+        self._win_label = QLabel("")
+        self._win_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._win_label.setFont(QFont("Inter", 14, QFont.Weight.Bold))
+        self._win_label.hide()
+        layout.addWidget(self._win_label, 0, Qt.AlignmentFlag.AlignCenter)
+
+        # Cards area (below badge)
+        card_layout = QHBoxLayout()
+        card_layout.setSpacing(2)
+        card_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._card1 = CardWidget(face_up=False)
+        self._card2 = CardWidget(face_up=False)
+        card_layout.addWidget(self._card1)
+        card_layout.addWidget(self._card2)
+        layout.addLayout(card_layout)
+
+        # Initial positioning of pos badge
+        self._pos_badge.move(0, 5)
+
+    def set_player(self, name: str, stack: int, position: str = "",
+                   is_hero: bool = False):
+        """Set player information."""
+        self._name = name
+        self._stack = stack
+        self._position = position
+        self._is_hero = is_hero
+        self._face_up = is_hero
+
+        self._name_label.setText(name)
+        self._name_label.setStyleSheet(
+            f"color: {theme.colors.status_hero if is_hero else '#ecf0f1'}; "
+            f"font-weight: {theme.typography.weight_semibold};"
+        )
+
+        self._refresh_badge()
+        self._refresh_stack()
+
+    def set_cards(self, card1: str | None = None, card2: str | None = None,
+                  face_up: bool | None = None):
+        """Set hole cards."""
+        if face_up is not None:
+            self._face_up = face_up
+
+        self._card1.set_card(card1, self._face_up)
+        self._card2.set_card(card2, self._face_up)
+
+        # Update card visibility based on fold state
+        if self._is_folded:
+            self._card1.hide()
+            self._card2.hide()
+        else:
+            self._card1.show()
+            self._card2.show()
+
+    def set_stack(self, stack: int):
+        """Set player stack."""
+        self._stack = stack
+        self._refresh_stack()
+
+    def _refresh_stack(self):
+        """Refresh stack label display."""
+        if self._stack > 0:
+            self._stack_label.setText(f"${self._stack}")
+            self._stack_label.setStyleSheet(f"""
+                color: {theme.colors.status_active};
+                font-weight: {theme.typography.weight_bold};
+            """)
+        else:
+            self._stack_label.setText("BUST")
+            self._stack_label.setStyleSheet(f"""
+                color: {theme.colors.status_inactive};
+                font-weight: {theme.typography.weight_bold};
+            """)
+
+    def set_bet(self, amount: int):
+        """Set current bet amount."""
+        self._current_bet = amount
+        if amount > 0:
+            self._bet_label.setText(f"Bet: ${amount}")
+            self._bet_label.setStyleSheet(f"""
+                color: {theme.colors.action_raise};
+                font-weight: {theme.typography.weight_medium};
+            """)
+        else:
+            self._bet_label.setText("")
+            self._bet_label.setStyleSheet("")
+
+    def set_action(self, action: str):
+        """Set last action display."""
+        self._last_action = action
+        self._action_label.setText(action)
+        color = theme.get_action_color(action)
+        self._action_label.setStyleSheet(f"color: {color}; font-weight: {theme.typography.weight_semibold};")
+
+    def set_current(self, is_current: bool):
+        """Set whether it's this player's turn."""
+        self._is_current = is_current
+        self._refresh_badge()
+
+    def set_active(self, is_active: bool):
+        """Set whether player is still in hand."""
+        self._is_active = is_active
+        self._refresh_badge()
+
+    def _refresh_badge(self):
+        """Refresh badge state."""
+        self._badge.set_state(self._is_hero, self._is_active, self._is_current)
+        self._update_pos_badge()
+
+    def _update_pos_badge(self):
+        """Update position badge."""
+        self._pos_badge.setText(self._position)
+
+        bg_color = theme.colors.status_current if self._is_current else theme.colors.bg_primary
+        text_color = theme.colors.bg_primary if self._is_current else theme.colors.status_current
+
+        self._pos_badge.setStyleSheet(f"""
+            QLabel {{
+                background-color: {bg_color};
+                color: {text_color};
+                border-radius: 10px;
+                border: 1px solid {theme.colors.status_current};
+                font-size: {theme.typography.size_sm}px;
+                font-weight: {theme.typography.weight_semibold};
+            }}
+        """)
+
+    def clear(self):
+        """Reset all displays."""
+        self._card1.clear()
+        self._card2.clear()
+        self._card1.show()
+        self._card2.show()
+
+        self._bet_label.setText("")
+        self._action_label.setText("")
+
+        self._chips_label.setText("")
+        self._chips_label.hide()
+
+        self._win_label.setText("")
+        self._win_label.hide()
+
+        self._current_bet = 0
+        self._last_action = ""
+        self._is_folded = False
+
+        self._refresh_badge()
+
+    def set_folded(self, folded: bool):
+        """Set player folded state."""
+        self._is_folded = folded
+
+        if folded:
+            # Show folded indicator in badge
+            self._action_label.setText("🏴")  # Fold emoji
+            self._action_label.setStyleSheet(f"font-size: 20px;")
+
+            # Hide cards
+            self._card1.hide()
+            self._card2.hide()
+        else:
+            # Show cards
+            self._card1.show()
+            self._card2.show()
+
+            self._card1.set_face_up(self._face_up)
+            self._card2.set_face_up(self._face_up)
+
+        self._refresh_badge()
+
+    def show_chips(self, amount: int, action_type: str):
+        """Show chips amount overlay."""
+        if amount == 0:
+            return
+
+        self._chips_label.setText(f"💰 ${amount}")
+        color = theme.get_action_color(action_type)
+        self._chips_label.setStyleSheet(f"""
+            color: {color};
+            font-size: {theme.typography.size_lg}px;
+            font-weight: {theme.typography.weight_bold};
+        """)
+        self._chips_label.show()
+
+    def clear_chips(self):
+        """Clear chips overlay."""
+        self._chips_label.setText("")
+        self._chips_label.hide()
+
+    def show_win_animation(self, win_amount: str):
+        """Show win celebration."""
+        self._win_label.setText(f"🏆 {win_amount}")
+        self._win_label.setStyleSheet(f"""
+            color: {theme.colors.status_active};
+            font-size: {theme.typography.size_xl}px;
+            font-weight: {theme.typography.weight_bold};
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        """)
+        self._win_label.show()
+
+        # Auto-hide after 3 seconds
+        QTimer.singleShot(3000, lambda: self.clear_chips())
+
+    @property
+    def seat(self) -> int:
+        return self._seat
