@@ -1,0 +1,99 @@
+# --- Python build artifacts ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# --- IDE / editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Testing / coverage ---
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# --- Distribution artifacts ---
+*.spec.bak
+*.exe
+*.app
+*.msi
+installer_temp/
+output/
+
+# --- Project runtime state ---
+# User database (generated at runtime)
+data/poker_training.db
+data/poker_training.db-journal
+data/poker_training.db-wal
+data/poker_training.db-shm
+
+# Backups
+backups/
+*.bak
+*.backup
+
+# Cached solver outputs
+data/solver_cache/__pycache__/
+data/solver_cache/*.tmp
+
+# Generated reports (used at runtime, regenerated each run)
+reports/*.html
+reports/*.pdf
+!reports/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# --- OS-specific ---
+.DS_Store      # macOS
+Thumbs.db      # Windows
+desktop.ini    # Windows
+*.lnk          # Windows shortcuts
+
+# --- Project-internal noise ---
+test_*.py        # top-level ad-hoc test scripts (not the tests/ package)
+debug_*.py       # top-level debug scripts
+debug_*.log
+simple_test.py
+verify_*.py
+*.tmp
+
+# --- AI coding tool state ---
+.claude/
