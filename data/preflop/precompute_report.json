@@ -1,0 +1,14 @@
+{
+  "summary": {
+    "total_scenarios": 535,
+    "completed": 535,
+    "failed": 0,
+    "skipped": 0,
+    "validated_ok": 535,
+    "validated_fail": 0,
+    "elapsed_seconds": 461.2,
+    "elapsed_formatted": "7.7m"
+  },
+  "errors": [],
+  "generated_at": "2026-05-03 23:14:44"
+}

@@ -1,0 +1,1687 @@
+{
+  "stack_depth": "100bb",
+  "generated_at": "2026-05-03 23:14:44",
+  "strategies": [
+    {
+      "file": "4bet/4bet_btn_vs_co_25bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_co_30bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_hj_25bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_hj_30bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_lj_25bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_lj_30bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_utg+1_25bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_utg+1_30bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_utg_25bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_btn_vs_utg_30bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_hj_25bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_hj_30bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_lj_25bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_lj_30bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_utg+1_25bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_utg+1_30bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_utg_25bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_co_vs_utg_30bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_hj_vs_lj_25bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_hj_vs_lj_30bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_hj_vs_utg+1_25bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_hj_vs_utg+1_30bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_hj_vs_utg_25bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_hj_vs_utg_30bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_lj_vs_utg+1_25bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_lj_vs_utg+1_30bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_lj_vs_utg_25bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_lj_vs_utg_30bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_btn_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_btn_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_co_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_co_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_hj_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_hj_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_lj_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_lj_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_utg+1_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_utg+1_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_utg_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_sb_vs_utg_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_utg+1_vs_utg_25bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "4bet/4bet_utg+1_vs_utg_30bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "4bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_btn_20bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_btn_25bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_btn_30bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_btn_35bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_btn_40bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_co_20bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_co_25bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_co_30bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_co_35bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_co_40bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_hj_20bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_hj_25bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_hj_30bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_hj_35bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_hj_40bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_lj_20bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_lj_25bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_lj_30bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_lj_35bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_lj_40bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_sb_20bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_sb_25bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_sb_30bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_sb_35bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_sb_40bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg+1_20bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg+1_25bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg+1_30bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg+1_35bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg+1_40bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg_20bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg_25bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg_30bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg_35bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/bb_def_vs_utg_40bb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_complete_100bb_9p.json",
+      "position": "SB",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_btn_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_btn_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_btn_35bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_co_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_co_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_co_35bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_hj_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_hj_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_hj_35bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_lj_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_lj_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_lj_35bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_utg+1_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_utg+1_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_utg+1_35bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_utg_25bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_utg_30bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "defense/sb_def_vs_utg_35bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "open/open_btn_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "open/open_co_100bb_9p.json",
+      "position": "CO",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "open/open_hj_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "open/open_lj_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "open/open_sb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "open/open_utg+1_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "open/open_utg_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_co_btn_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_co_sb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_hj_btn_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_hj_co_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_hj_sb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_lj_btn_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_lj_co_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_bb_vs_lj_sb_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_sb_vs_co_btn_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_sb_vs_hj_btn_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_sb_vs_hj_co_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_sb_vs_lj_btn_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/cold_4bet_sb_vs_lj_co_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_btn_vs_hj_limp_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_btn_vs_lj_limp_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_btn_vs_utg+1_limp_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_btn_vs_utg_limp_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_co_vs_hj_limp_100bb_9p.json",
+      "position": "CO",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_co_vs_lj_limp_100bb_9p.json",
+      "position": "CO",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_co_vs_utg+1_limp_100bb_9p.json",
+      "position": "CO",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_co_vs_utg_limp_100bb_9p.json",
+      "position": "CO",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_sb_vs_hj_limp_100bb_9p.json",
+      "position": "SB",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_sb_vs_lj_limp_100bb_9p.json",
+      "position": "SB",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_sb_vs_utg+1_limp_100bb_9p.json",
+      "position": "SB",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/iso_sb_vs_utg_limp_100bb_9p.json",
+      "position": "SB",
+      "scenario": "open_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_bb_vs_co_btn_100bb_9p.json",
+      "position": "BB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_bb_vs_hj_btn_100bb_9p.json",
+      "position": "BB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_bb_vs_hj_co_100bb_9p.json",
+      "position": "BB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_bb_vs_lj_btn_100bb_9p.json",
+      "position": "BB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_bb_vs_lj_co_100bb_9p.json",
+      "position": "BB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_btn_vs_co_bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_btn_vs_hj_bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_btn_vs_hj_co_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_btn_vs_lj_bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_btn_vs_lj_co_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_co_vs_hj_bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_co_vs_hj_btn_100bb_9p.json",
+      "position": "CO",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_co_vs_lj_bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_co_vs_lj_btn_100bb_9p.json",
+      "position": "CO",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_co_bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_co_btn_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_hj_bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_hj_btn_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_hj_co_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_lj_bb_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_lj_btn_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "special/squeeze_sb_vs_lj_co_100bb_9p.json",
+      "position": "SB",
+      "scenario": "squeeze",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_btn_vs_sb_10bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_btn_vs_sb_12bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_btn_vs_sb_9bb_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_co_vs_btn_10bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_co_vs_btn_12bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_co_vs_btn_9bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_co_vs_sb_10bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_co_vs_sb_12bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_co_vs_sb_9bb_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_btn_10bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_btn_12bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_btn_9bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_co_10bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_co_12bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_co_9bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_sb_10bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_sb_12bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_hj_vs_sb_9bb_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_btn_10bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_btn_12bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_btn_9bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_co_10bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_co_12bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_co_9bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_hj_10bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_hj_12bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_hj_9bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_sb_10bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_sb_12bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_lj_vs_sb_9bb_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_btn_10bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_btn_12bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_btn_9bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_co_10bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_co_12bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_co_9bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_hj_10bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_hj_12bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_hj_9bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_lj_10bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_lj_12bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_lj_9bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_sb_10bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_sb_12bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg+1_vs_sb_9bb_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_btn_10bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_btn_12bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_btn_9bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_co_10bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_co_12bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_co_9bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_hj_10bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_hj_12bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_hj_9bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_lj_10bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_lj_12bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_lj_9bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_sb_10bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_sb_12bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_sb_9bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_utg+1_10bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_utg+1_12bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_3bet/vs_3bet_utg_vs_utg+1_9bb_100bb_9p.json",
+      "position": "UTG",
+      "scenario": "vs_3bet",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_bb_vs_btn_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_bb_vs_co_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_bb_vs_hj_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_bb_vs_lj_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_bb_vs_utg+1_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_bb_vs_utg_100bb_9p.json",
+      "position": "BB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_btn_vs_co_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_btn_vs_hj_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_btn_vs_lj_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_btn_vs_utg+1_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_btn_vs_utg_100bb_9p.json",
+      "position": "BTN",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_co_vs_hj_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_co_vs_lj_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_co_vs_utg+1_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_co_vs_utg_100bb_9p.json",
+      "position": "CO",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_hj_vs_lj_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_hj_vs_utg+1_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_hj_vs_utg_100bb_9p.json",
+      "position": "HJ",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_lj_vs_utg+1_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_lj_vs_utg_100bb_9p.json",
+      "position": "LJ",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_sb_vs_btn_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_sb_vs_co_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_sb_vs_hj_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_sb_vs_lj_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_sb_vs_utg+1_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_sb_vs_utg_100bb_9p.json",
+      "position": "SB",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    },
+    {
+      "file": "vs_raise/vs_raise_utg+1_vs_utg_100bb_9p.json",
+      "position": "UTG+1",
+      "scenario": "vs_raise",
+      "solver": "fallback",
+      "hand_count": 169
+    }
+  ],
+  "total_strategies": 240
+}
