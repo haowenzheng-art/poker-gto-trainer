@@ -16,7 +16,7 @@ from ui.qt.styles.theme import theme
 
 # Dimensions
 BOARD_W = 380
-BOARD_H = 160
+BOARD_H = 184
 CARD_GAP = 6
 POT_HEIGHT = 36
 STREET_HEIGHT = 24
@@ -46,6 +46,8 @@ class PotDisplay(QLabel):
         # Animate count up
         if amount > old_amount:
             self._animate_countup(old_amount, amount)
+        else:
+            self.setText(f"Pot: ${amount}")
 
     def _apply_style(self, amount: int):
         """Apply pot display style based on amount."""
@@ -91,6 +93,7 @@ class PotDisplay(QLabel):
 
     def paintEvent(self, event):
         """Add subtle depth effect to pot display."""
+        super().paintEvent(event)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 

@@ -113,6 +113,18 @@ class SeatWidget(QWidget):
 
         self._setup_ui()
 
+    def event(self, e):
+        from PyQt6.QtCore import QEvent, QTimer
+        if e.type() == QEvent.Type.LayoutRequest:
+            result = super().event(e)
+            if self.size() != self.sizeHint():
+                self.adjustSize()
+                parent = self.parentWidget()
+                if parent is not None and hasattr(parent, "_update_layout"):
+                    QTimer.singleShot(0, parent._update_layout)
+            return result
+        return super().event(e)
+
     def _setup_ui(self):
         """Setup circular badge layout."""
         layout = QVBoxLayout(self)
@@ -144,6 +156,7 @@ class SeatWidget(QWidget):
         # Circular badge widget
         self._badge = CircularBadge(self)
         badge_layout.addWidget(self._badge, 0, Qt.AlignmentFlag.AlignCenter)
+        self._badge.hide()  # empty circle pushed name/cards far from the seat
 
         # Player name (below badge)
         self._name_label = QLabel("")

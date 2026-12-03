@@ -318,10 +318,10 @@ class CardWidget(QWidget):
                      color: QColor, is_top_left: bool):
         """Draw corner rank and suit."""
         if is_top_left:
-            x, y = 6, 6
+            x, y = 10, 14
             rotation = 0
         else:
-            x, y = CARD_W - 6, CARD_H - 6
+            x, y = CARD_W - 10, CARD_H - 14
             rotation = 180
 
         painter.save()

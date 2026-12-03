@@ -1,4 +1,4 @@
-treys>=0.2.2
+treys>=0.1.8
 rich>=13.0.0
 pytest>=7.0.0
 PyQt6>=6.6.0

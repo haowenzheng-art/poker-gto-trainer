@@ -76,10 +76,11 @@ class GameClient(QObject):
             "hand_number": self._table.hand_number,
             "num_players": self._num_players,
         })
+        # Mark dealing before the first state emit so the UI doesn't show hole cards early
+        self._dealing_cards = True
         self._emit_state()
 
         # Start card dealing animation
-        self._dealing_cards = True
         self._deal_sequence = []
         self._deal_index = 0
         self._deal_next_card()
@@ -284,12 +285,25 @@ class GameClient(QObject):
             from bot.strategy_query import build_query
             from bot.fallback import _hand_key
             query = build_query(state, player, pos_name)
+            if query.street != "preflop":
+                return None  # loader only has preflop charts
             result = self._shared_loader.query_action(
                 hand_name=query.hand_name, position=query.position,
                 num_players=query.num_players, stack_depth=query.stack_depth,
                 scenario=query.scenario,
             )
-            return result
+            if not result:
+                return None
+            # Convert loader output to the format GTOPanel expects
+            action = result.get("action", "")
+            return {
+                "strategy": result.get("all_actions", {action: result.get("frequency", 1.0)}),
+                "ev": {action: result.get("ev", 0.0)},
+                "recommended_action": action,
+                "hand_name": query.hand_name,
+                "hand_strength": "",
+                "source": f"{query.position} {query.scenario}".strip(),
+            }
         except Exception:
             return None
 

@@ -133,6 +133,10 @@ class TableSurface(QWidget):
             sx = ex - seat.width() / 2
             sy = ey - seat.height() / 2
 
+            # Keep the whole seat (including hole cards) inside the table area
+            sx = max(0, min(sx, w - seat.width()))
+            sy = max(0, min(sy, h - seat.height()))
+
             seat.move(int(sx), int(sy))
 
         # Board in center
@@ -216,6 +220,9 @@ class MainWindow(QMainWindow):
 
         # Initialize panels before setup_ui
         self._gto_panel = GTOPanel()
+        # H button goes through the same toggle as the H key / menu
+        self._gto_panel._toggle_btn.clicked.disconnect()
+        self._gto_panel._toggle_btn.clicked.connect(self._toggle_gto_hints)
         self._stats_panel = StatsPanel()
         self._stats_panel.hide()
 
@@ -639,12 +646,8 @@ class MainWindow(QMainWindow):
         )
 
         # Update GTO panel only if hints enabled
-        if self.gto_hints_enabled:
-            gto_hint = info.get("gto_hint")
-            if gto_hint:
-                self._gto_panel.update_strategy(gto_hint)
-        else:
-            self._gto_panel.update_strategy(None)
+        # Always give the panel the latest hint; the H toggle only controls visibility
+        self._gto_panel.update_strategy(info.get("gto_hint"))
 
     def _on_hand_started(self, info: dict):
         self.statusBar().showMessage(f"Hand #{info.get('hand_number', '?')}")
@@ -724,6 +727,12 @@ class MainWindow(QMainWindow):
         card_str = info["card_str"]
 
         self._animation_manager.deal_card(seat, card_index, card_str)
+
+        # Hero's own cards are shown face up as they arrive
+        seats = self._table_surface.get_seats()
+        if seat < len(seats) and seats[seat]._is_hero:
+            card = seats[seat]._card1 if card_index == 0 else seats[seat]._card2
+            card.set_card(card_str, face_up=True)
 
     def _on_chips_bet(self, info: dict):
         """Handle chips bet signal - show chips with animation."""
@@ -835,7 +844,7 @@ class MainWindow(QMainWindow):
                 if pos:
                     seat._pos_badge.setText(pos)
                 # Show hero's cards
-                if p.get("is_human") and p.get("hand"):
+                if p.get("is_human") and p.get("hand") and not self._client._dealing_cards:
                     c1, c2 = p["hand"]
                     seat.set_cards(c1, c2, face_up=True)
 

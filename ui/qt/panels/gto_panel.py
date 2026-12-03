@@ -139,6 +139,8 @@ class GTOPanel(QWidget):
                                           action == recommended)
             self._strategy_container.addLayout(row)
 
+        self._update_visibility()
+
         # Recommended
         if recommended:
             color = _action_color(recommended)
@@ -157,6 +159,16 @@ class GTOPanel(QWidget):
         self._update_visibility()
 
     def _update_visibility(self):
+        content = [self._hand_label, self._strength_label, self._source_label,
+                   self._rec_label, self._rec_amount_label]
+        for i in range(self._strategy_container.count()):
+            row = self._strategy_container.itemAt(i).layout()
+            if row:
+                content += [row.itemAt(j).widget() for j in range(row.count())
+                            if row.itemAt(j).widget()]
+        for w in content:
+            w.setVisible(self._visible)
+        return
         if self._visible:
             self.setStyleSheet("QWidget { background-color: #16213e; border-left: 1px solid #2c3e50; }")
             for child in self.children():

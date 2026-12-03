@@ -28,7 +28,7 @@ class AnimationManager:
             table_surface: The TableSurface widget containing all game elements
         """
         self._table_surface = table_surface
-        self._enabled = True
+        self._enabled = False  # deal animations broken (cards stuck at 30% size)
         self._duration = 350  # milliseconds (200-500 recommended)
 
         # Initialize sub-managers
