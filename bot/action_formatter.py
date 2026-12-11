@@ -37,7 +37,7 @@ def format_action(
 
     # Standard sizes for plain "bet"/"raise" are used as-is when legal (the
     # engine only lists a min-raise and a pot-size raise to snap to)
-    if action_name in ("bet", "raise") and target.type in (ActionType.BET, ActionType.RAISE):
+    if action_name in ("bet", "raise", "threebet_oop") and target.type in (ActionType.BET, ActionType.RAISE):
         same = [a for a in available if a.type == target.type]
         if same and min(a.amount for a in same) <= target.amount < player_stack + player_current_bet:
             return target
@@ -79,6 +79,10 @@ def _compute_target_action(
     # Plain "bet" / "raise" (what the preflop and postflop rules return):
     # use standard sizes. These used to fall through to check/fold below, so
     # bots silently folded every time their strategy said raise.
+    if action_name == "threebet_oop":
+        # Out-of-position 3-bet: ~4x the open (in position it's ~3x)
+        return raise_to(max(int(current_bet * 4), current_bet + min_raise))
+
     if action_name in ("bet", "raise"):
         if current_bet == 0:
             return bet(max(bb_amount, int(pot * 0.66)))

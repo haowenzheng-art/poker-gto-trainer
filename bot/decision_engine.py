@@ -187,6 +187,10 @@ class DecisionEngine:
             )
 
         action_name = sample_action(actions, deterministic=self.deterministic)
+        if (action_name == "raise" and query.street == "preflop"
+                and query.scenario == "vs_raise" and query.position in ("SB", "BB")):
+            # 3-bets from the blinds are played out of position, so they're bigger
+            action_name = "threebet_oop"
         action = self._format(action_name, state, player, available)
         self._record("fallback")
         return action, "fallback"

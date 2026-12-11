@@ -331,6 +331,15 @@ class TestBasicPreflopRules:
                 assert abs(sum(r.values()) - 1.0) < 0.05, f"{hand} facing={facing}"
 
 
+class TestThreeBetSizing:
+    def test_out_of_position_3bet_is_bigger(self):
+        avail = [fold(), call(15), raise_to(40), raise_to(90), all_in(990)]
+        oop = format_action("threebet_oop", 40, 25, 15, 990, 10, 10, avail)
+        ip = format_action("raise", 40, 25, 15, 1000, 0, 10, avail)
+        assert oop.amount == 100   # 4x a 2.5bb open
+        assert ip.amount == 75     # 3x in position
+
+
 class TestBasicPostflopRules:
     @staticmethod
     def _cards(text):
