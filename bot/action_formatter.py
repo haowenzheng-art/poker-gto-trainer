@@ -59,6 +59,8 @@ def _compute_target_action(
 
     if action_name == "call":
         to_call = current_bet - player_current_bet
+        if to_call <= 0:
+            return check()  # nothing to call (this used to become an all-in)
         return call(to_call)
 
     # bet_N: bet N% of pot (first bet in a round, current_bet == player_current_bet)
