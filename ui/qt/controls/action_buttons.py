@@ -33,6 +33,8 @@ class ActionButtons(QWidget):
         self._can_check = False
         self._pot = 0
         self._preset_buttons: list[QPushButton] = []
+        self._current_bet = 0
+        self._hero_bet = 0
         self._setup_ui()
 
     def _setup_ui(self):
@@ -51,7 +53,7 @@ class ActionButtons(QWidget):
         slider_row.addWidget(self._raise_slider, stretch=1)
 
         self._raise_label = QLabel("$0")
-        self._raise_label.setFixedWidth(55)
+        self._raise_label.setFixedWidth(95)
         self._raise_label.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
         self._raise_label.setStyleSheet("color: #f39c12;")
         slider_row.addWidget(self._raise_label)
@@ -93,6 +95,7 @@ class ActionButtons(QWidget):
         preset_row.addWidget(self._btn_manual_confirm)
         preset_row.addStretch()
         layout.addLayout(preset_row)
+        self._preset_row = preset_row
 
         # Row 3: Main action buttons
         btn_row = QHBoxLayout()
@@ -133,8 +136,13 @@ class ActionButtons(QWidget):
     def set_actions(self, can_fold: bool = True, can_check: bool = False,
                     call_amount: int = 0, min_raise: int = 0,
                     max_raise: int = 0, can_all_in: bool = True,
-                    pot: int = 0):
-        """Update available actions based on game state."""
+                    pot: int = 0, current_bet: int = 0, hero_bet: int = 0):
+        """Update available actions based on game state.
+
+        Raise amounts are raise-to totals for this street.
+        """
+        self._current_bet = current_bet
+        self._hero_bet = hero_bet
         self._can_check = can_check
         self._call_amount = call_amount
         self._min_raise = min_raise
@@ -148,6 +156,10 @@ class ActionButtons(QWidget):
         can_raise = max_raise > 0
         self._btn_raise.setEnabled(can_raise)
         self._raise_slider.setEnabled(can_raise)
+        self._manual_input.setEnabled(can_raise)
+        self._btn_manual_confirm.setEnabled(can_raise)
+        if not can_raise:
+            self._btn_raise.setText("Raise")
         if can_raise:
             self._raise_slider.setMinimum(min_raise)
             self._raise_slider.setMaximum(max_raise)
@@ -164,8 +176,24 @@ class ActionButtons(QWidget):
         results = []
         for (_, pct), btn in zip(BET_PRESETS, self._preset_buttons):
             if self._pot > 0 and btn.isEnabled():
-                results.append({"pct": pct, "amount": int(self._pot * pct)})
+                results.append({"pct": pct, "amount": self._preset_amount(pct)})
         return results
+
+    def _preset_amount(self, pct: float) -> int:
+        """Raise-to total for a pot-fraction preset, clamped to the legal range.
+
+        Opening bet: pct x pot. Facing a bet: call first, then raise by
+        pct x (pot after calling) - the standard way pot-sized raises work.
+        """
+        return max(self._min_raise, min(self._raw_preset_amount(pct), self._max_raise))
+
+    def _raw_preset_amount(self, pct: float) -> int:
+        """Preset raise-to total before clamping to the hero's stack."""
+        # Raise to = the current bet + a share of the pot after calling it.
+        # With no bet that's simply a share of the pot.
+        to_call = max(self._current_bet - self._hero_bet, 0)
+        amount = self._current_bet + pct * (self._pot + to_call)
+        return int(round(amount))
 
     def action_fold(self):
         if self._btn_fold.isEnabled():
@@ -219,25 +247,63 @@ class ActionButtons(QWidget):
             self.raise_clicked.emit(self._manual_input.value())
 
     def _set_raise_pct(self, pct: float):
-        if self._pot <= 0:
+        if self._pot <= 0 or not self._btn_raise.isEnabled():
             return
-        amount = int(self._pot * pct)
-        amount = max(self._min_raise, min(amount, self._max_raise))
+        amount = self._preset_amount(pct)
         self._raise_slider.setValue(amount)
         self._manual_input.setValue(amount)
 
     def _update_raise_label(self, value: int):
         pot_pct = f" ({value * 100 // self._pot}%)" if self._pot > 0 else ""
         self._raise_label.setText(f"${value}{pot_pct}")
+        if self._btn_raise.isEnabled():
+            if self._max_raise and value >= self._max_raise:
+                self._btn_raise.setText(f"All-in ${value}")
+            elif getattr(self, "_current_bet", 0) == 0:
+                self._btn_raise.setText(f"Bet ${value}")
+            else:
+                self._btn_raise.setText(f"Raise to ${value}")
+
+    def _preset_tooltip(self, label: str, pct: float, pot: int) -> str:
+        """Explain how a preset's amount is worked out."""
+        def part(of: str) -> str:   # "1/3 of the $70 pot", "the $70 pot", "1.2x the $70 pot"
+            if pct == 1.0:
+                return f"the {of}"
+            if pct > 1.0:
+                return f"{label} the {of}"
+            return f"{label} of the {of}"
+
+        raw = self._raw_preset_amount(pct)
+        amount = self._preset_amount(pct)
+        to_call = max(self._current_bet - self._hero_bet, 0)
+        if raw >= self._max_raise:
+            return (f"This size would be ${raw} - more than you have.\n"
+                    f"Use All-In to bet your whole stack (${self._max_raise}).")
+        if self._current_bet == 0:
+            tip = f"Bet ${amount}\n= {part(f'${pot} pot')}"
+        else:
+            after_call = pot + to_call
+            extra = raw - self._current_bet
+            when = f" after your ${to_call} call" if to_call else ""
+            tip = (f"Raise to ${amount}\n"
+                   f"= the ${self._current_bet} bet + ${extra} more\n"
+                   f"(${extra} is {part(f'${after_call} pot')}{when})")
+        if amount > raw:
+            tip += f"\nRaised to the minimum allowed (${amount})."
+        return tip
 
     def _update_preset_labels(self, pot: int):
         """Update preset button labels with actual amounts."""
         for btn, (label, pct) in zip(self._preset_buttons, BET_PRESETS):
-            if pot > 0:
-                amount = int(pot * pct)
-                enabled = self._min_raise <= amount <= self._max_raise
-                btn.setText(f"{label}\n${amount}")
-                btn.setEnabled(enabled and self._btn_raise.isEnabled())
+            if pot > 0 and self._max_raise > 0:
+                if self._raw_preset_amount(pct) >= self._max_raise:
+                    # More than the hero has: that's just the All-In button
+                    btn.setText(f"{label}\nAll-in")
+                    btn.setEnabled(False)
+                else:
+                    btn.setText(f"{label}\n${self._preset_amount(pct)}")
+                    btn.setEnabled(True)
+                btn.setToolTip(self._preset_tooltip(label, pct, pot))
             else:
                 btn.setEnabled(False)
 
@@ -278,6 +344,12 @@ class ActionButtons(QWidget):
                                border-radius: 3px; font-weight: bold; }
                    QPushButton:hover { background-color: #3498db; }
                    QPushButton:disabled { background-color: #555; color: #888; }"""
+
+    def add_row_button(self, btn, gap: int = 0):
+        """Put an extra button (Next Hand, Run It Out) on the preset row, after Set."""
+        if gap:
+            self._preset_row.insertSpacing(self._preset_row.count() - 1, gap)
+        self._preset_row.insertWidget(self._preset_row.count() - 1, btn)
 
     def disable_all(self):
         self._btn_fold.setEnabled(False)

@@ -204,6 +204,9 @@ _VS_RAISE_IP = {
     "QJs",
     # Offsuit: AKo-AQo
     "AKo", "AQo",
+    # Added: hands CO/BTN routinely continue with vs a single open
+    "66", "55", "KTs", "QTs", "JTs", "T9s", "98s", "A5s", "A4s",
+    "KQo", "AJo",
 }
 
 
@@ -211,19 +214,19 @@ _VS_RAISE_IP = {
 # Based on GTO solver outputs for 100bb stacks
 
 # UTG vs 3bet: tightest (value only)
-_VS_3BET_UTG = {"AA", "KK", "QQ", "AKs"}
+_VS_3BET_UTG = {"AA", "KK", "QQ", "JJ", "AKs", "AKo", "AQs"}
 
 # MP vs 3bet: slightly wider (value only)
-_VS_3BET_MP = {"AA", "KK", "QQ", "JJ", "AKs"}
+_VS_3BET_MP = {"AA", "KK", "QQ", "JJ", "TT", "AKs", "AKo", "AQs", "KQs"}
 
 # CO vs 3bet: IP advantage (value only)
-_VS_3BET_CO = {"AA", "KK", "QQ", "JJ", "TT", "AKs"}
+_VS_3BET_CO = {"AA", "KK", "QQ", "JJ", "TT", "99", "AKs", "AKo", "AQs", "AJs", "KQs", "AQo"}
 
 # SB vs 3bet: OOP penalty (value only)
-_VS_3BET_SB = {"AA", "KK", "QQ", "JJ", "AKs"}
+_VS_3BET_SB = {"AA", "KK", "QQ", "JJ", "TT", "AKs", "AKo", "AQs"}
 
 # BTN vs 3bet: IP advantage (value only)
-_VS_3BET_BTN = {"AA", "KK", "QQ", "JJ", "TT", "AKs"}
+_VS_3BET_BTN = {"AA", "KK", "QQ", "JJ", "TT", "99", "AKs", "AKo", "AQs", "AJs", "KQs", "AQo", "ATs", "KJs"}
 
 # BB vs 3bet: widest (11 hands, pot odds + IP)
 # Value hands + bluff hands (A-xs for light 4bets)
@@ -542,97 +545,35 @@ def _get_vs_3bet_frequencies(position: str, hand_type: str) -> tuple[float, floa
     return r_3bet, call, fold
 
 
+def _continue(raise_freq: float, call_freq: float) -> dict[str, float]:
+    """Mix between raising and calling only. A hand that is in the continue
+    range should not also fold part of the time (that just burns equity)."""
+    total = raise_freq + call_freq
+    if total <= 0:
+        return {"call": 1.0, "raise": 0.0, "fold": 0.0}
+    return {"raise": raise_freq / total, "call": call_freq / total, "fold": 0.0}
+
+
 def basic_preflop_rules(hand_name: str, position: str = "",
                         facing_raise: bool = False,
-                        bet_ratio: float = 0.0) -> dict[str, float]:
-    """Level 3 preflop fallback: GTO-aligned strategy with proper mixed frequencies.
+                        bet_ratio: float = 0.0,
+                        raiser_position: str = "") -> dict[str, float]:
+    """Preflop strategy from position-aware 6-max charts (bot/preflop_ranges.py).
 
     Args:
         hand_name: Hand key like 'AKs', 'TT', 'J2o'
         position: Position name
         facing_raise: Whether facing a raise
-        bet_ratio: current_bet / bb ratio (0=open, 3-5=std raise, 10+=large/4bet, 50+=allin)
+        bet_ratio: current_bet / bb ratio (<=1 open, <=5 raise, <=15 3-bet, <50 4-bet, else all-in)
+        raiser_position: Position of the last raiser, if known
 
     Returns: action probability dict like {"raise": 0.8, "call": 0.2, "fold": 0.0}.
     """
-    # === Facing an all-in (bet_ratio >= 50 = 50bb+ shove) ===
-    if bet_ratio >= 50:
-        if hand_name in _VS_ALLIN_CONTINUE:
-            return {"call": 1.0, "fold": 0.0}
-        return {"fold": 1.0}
-
-    # === Facing a 4bet (bet_ratio >= 15) ===
-    if bet_ratio >= 15:
-        if hand_name in _VS_4BET_CONTINUE:
-            return {"call": 0.7, "raise": 0.3, "fold": 0.0}
-        return {"fold": 1.0}
-
-    # === Facing a 3bet (bet_ratio >= 8) ===
-    if bet_ratio >= 8:
-        # Check if hand is in the position's vs-3bet continue range
-        vs_3bet_range = _VS_3BET_RANGES.get(position, _VS_3BET_BB)
-        if not _is_in_range(hand_name, vs_3bet_range):
-            return {"fold": 1.0}
-
-        hand_type = _classify_hand(hand_name)
-
-        # Get position-specific 3bet frequencies
-        r_3bet, call, fold = _get_vs_3bet_frequencies(position, hand_type)
-
-        # Sample from the frequencies
-        return {
-            "raise": r_3bet,
-            "call": call,
-            "fold": fold,
-        }
-
-    # === Facing a standard raise (bet_ratio 2-8) ===
-    if facing_raise or bet_ratio >= 2:
-        hand_type = _classify_hand(hand_name)
-
-        # First check if hand is in the position's vs-raise range
-        in_range = False
-        if position == "BB":
-            in_range = _is_in_range(hand_name, _VS_RAISE_BB)
-        elif position == "SB":
-            in_range = _is_in_range(hand_name, _VS_RAISE_SB)
-        elif position in ("CO", "HJ", "MP", "UTG+1", "LJ", "BTN"):
-            in_range = _is_in_range(hand_name, _VS_RAISE_IP)
-
-        if not in_range:
-            return {"fold": 1.0}
-
-        # Get position-specific raise frequencies
-        r_raise, call, fold = _get_vs_raise_frequencies(position, hand_type)
-
-        # Sample from the frequencies
-        return {
-            "raise": r_raise,
-            "call": call,
-            "fold": fold,
-        }
-
-    # === Open raising (no raise in front) ===
-    open_range = _OPEN_RANGES.get(position, _OPEN_UTG)
-    if _is_in_range(hand_name, open_range):
-        # Premium hands always raise
-        if hand_name in _PREMIUM_HANDS:
-            return {"raise": 1.0, "call": 0.0, "fold": 0.0}
-        # Strong hands mostly raise
-        if hand_name in _STRONG_HANDS:
-            return {"raise": 0.9, "call": 0.1, "fold": 0.0}
-        # Medium hands: mix of raise and fold
-        if hand_name in _MEDIUM_HANDS:
-            return {"raise": 0.7, "call": 0.1, "fold": 0.2}
-        # Weak hands: smaller raise frequency
-        return {"raise": 0.5, "call": 0.1, "fold": 0.4}
-
-    # Hand not in open range: fold
-    # Exception: BB checks when facing no raise
-    if position == "BB" and bet_ratio <= 1.0:
-        return {"check": 1.0, "fold": 0.0}
-
-    return {"fold": 1.0}
+    from bot.preflop_ranges import preflop_strategy, scenario_from_bet_ratio
+    scenario = scenario_from_bet_ratio(facing_raise, bet_ratio)
+    if facing_raise and scenario == "open_raise":
+        scenario = "vs_raise"  # facing a raise but the size wasn't given
+    return preflop_strategy(hand_name, position, scenario, raiser_position)
 
 
 def basic_postflop_rules(hand: tuple[int, int] | None, board: list[int] | None = None,

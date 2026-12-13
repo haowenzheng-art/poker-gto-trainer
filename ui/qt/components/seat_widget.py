@@ -110,8 +110,21 @@ class SeatWidget(QWidget):
         self._current_bet = 0
         self._last_action = ""
         self._face_up = False
+        self._eliminated = False
 
         self._setup_ui()
+
+    def event(self, e):
+        from PyQt6.QtCore import QEvent, QTimer
+        if e.type() == QEvent.Type.LayoutRequest:
+            result = super().event(e)
+            if self.size() != self.sizeHint():
+                self.adjustSize()
+                parent = self.parentWidget()
+                if parent is not None and hasattr(parent, "_update_layout"):
+                    QTimer.singleShot(0, parent._update_layout)
+            return result
+        return super().event(e)
 
     def _setup_ui(self):
         """Setup circular badge layout."""
@@ -144,6 +157,7 @@ class SeatWidget(QWidget):
         # Circular badge widget
         self._badge = CircularBadge(self)
         badge_layout.addWidget(self._badge, 0, Qt.AlignmentFlag.AlignCenter)
+        self._badge.hide()  # empty circle pushed name/cards far from the seat
 
         # Player name (below badge)
         self._name_label = QLabel("")
@@ -197,8 +211,80 @@ class SeatWidget(QWidget):
         card_layout.addWidget(self._card2)
         layout.addLayout(card_layout)
 
+        # Odds badge over the bottom of the hole cards (not in the layout)
+        self._odds_known = None
+        self._odds_cam = None
+        self._odds_players = 2
+        self._odds_label = QLabel(self)
+        self._odds_label.setTextFormat(Qt.TextFormat.RichText)
+        self._odds_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._odds_label.setStyleSheet(
+            "background-color: rgba(15, 20, 30, 215); border-radius: 5px; padding: 1px 6px;")
+        self._odds_label.hide()
+
         # Initial positioning of pos badge
         self._pos_badge.move(0, 5)
+
+    @staticmethod
+    def _odds_color(win: float, tie: float, players: int) -> str:
+        """Green = better than an even share of the pot, amber = about even, red = worse."""
+        # Judged on the win figure the badge shows (rounded the same way), so the
+        # color always agrees with the number and the ranges in the tooltip.
+        fair = 100.0 / max(players, 2)
+        pct = round(win * 100)
+        if pct > round(fair * 1.2):
+            return "#2ecc71"
+        if pct < round(fair * 0.8):
+            return "#ec7063"
+        return "#f5b041"
+
+    def set_odds(self, known=None, cam=None, players: int = 2):
+        """known/cam: (win, tie) fractions or None. Shown as a badge on the cards."""
+        self._odds_known, self._odds_cam, self._odds_players = known, cam, players
+        parts, tips = [], []
+        fair = 100.0 / max(players, 2)
+        if known is not None:
+            win, tie = known
+            col = self._odds_color(win, tie, players)
+            parts.append(f"<span style='color:#d5dbdb; font-size:11px'>Win</span> "
+                         f"<span style='color:{col}; font-size:13px; font-weight:800'>{win * 100:.0f}%</span>")
+            tips.append(f"Chance to win, from the cards you can see: {win * 100:.1f}% "
+                        f"(tie {tie * 100:.1f}%)")
+        if cam is not None and (known is None or abs(cam[0] - known[0]) >= 0.005):
+            win, tie = cam
+            col = self._odds_color(win, tie, players)
+            parts.append(f"<span style='color:#c39bd3; font-size:12px'>👁</span> "
+                         f"<span style='color:{col}; font-size:12px; font-weight:700'>{win * 100:.0f}%</span>")
+            tips.append(f"Hole cam - real chance to win using every hand: {win * 100:.1f}% "
+                        f"(tie {tie * 100:.1f}%)")
+        tie_src = known or cam
+        if tie_src and tie_src[1] >= 0.01:
+            parts[0] += f"&nbsp;<span style='color:#95a5a6; font-size:10px'>tie {tie_src[1] * 100:.0f}%</span>"
+        if not parts or not self._card1.isVisible():
+            self._odds_label.hide()
+            return
+        lo, hi = fair * 0.8, fair * 1.2
+        tips.append(f"An even share with {players} in the hand is {fair:.0f}%.\n"
+                    f"Green = above {hi:.0f}%   Amber = {lo:.0f}-{hi:.0f}%   Red = below {lo:.0f}%")
+        self._odds_label.setText("<br>".join(parts))
+        self._odds_label.setToolTip("\n".join(tips))
+        self._odds_label.adjustSize()
+        self._place_odds()
+        self._odds_label.show()
+        self._odds_label.raise_()
+
+    def _place_odds(self):
+        if not self._card1.isVisible():
+            return
+        r = self._card1.geometry().united(self._card2.geometry())
+        lw, lh = self._odds_label.width(), self._odds_label.height()
+        x = max(0, min(int(r.center().x() - lw / 2), self.width() - lw))
+        self._odds_label.move(x, int(r.bottom() - lh - 4))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self._odds_label.isVisible():
+            self._place_odds()
 
     def set_player(self, name: str, stack: int, position: str = "",
                    is_hero: bool = False):
@@ -217,6 +303,32 @@ class SeatWidget(QWidget):
 
         self._refresh_badge()
         self._refresh_stack()
+        if self._eliminated:
+            self._apply_eliminated()
+
+    def set_eliminated(self, eliminated: bool):
+        """Out of the game (busted, no rebuy): seat stays but is clearly empty."""
+        if eliminated == self._eliminated:
+            if eliminated:
+                self._apply_eliminated()
+            return
+        self._eliminated = eliminated
+        if eliminated:
+            self._apply_eliminated()
+        else:
+            self._pos_badge.show()
+            self.set_player(self._name, self._stack, self._position, self._is_hero)
+
+    def _apply_eliminated(self):
+        # Cards from the hand they busted on stay visible until the next deal
+        self._pos_badge.hide()
+        self._bet_label.setText("")
+        self._action_label.setText("")
+        self._name_label.setStyleSheet(
+            "color: #6c7a89; text-decoration: line-through; "
+            f"font-weight: {theme.typography.weight_semibold};")
+        self._refresh_stack()
+        self._badge.set_state(self._is_hero, False, False)
 
     def set_cards(self, card1: str | None = None, card2: str | None = None,
                   face_up: bool | None = None):
@@ -228,24 +340,37 @@ class SeatWidget(QWidget):
         self._card2.set_card(card2, self._face_up)
 
         # Update card visibility based on fold state
-        if self._is_folded:
+        if self._is_folded or self._eliminated:
             self._card1.hide()
             self._card2.hide()
         else:
             self._card1.show()
             self._card2.show()
 
-    def set_stack(self, stack: int):
-        """Set player stack."""
+    def set_stack(self, stack: int, all_in: bool = False):
+        """Set player stack. all_in: no chips left but still in the hand."""
         self._stack = stack
+        self._all_in = all_in
         self._refresh_stack()
 
     def _refresh_stack(self):
         """Refresh stack label display."""
+        if getattr(self, "_eliminated", False):
+            self._stack_label.setText("OUT")
+            self._stack_label.setStyleSheet(
+                "color: #f5b7b1; background-color: #641e16; border-radius: 4px; "
+                f"padding: 0px 6px; font-weight: {theme.typography.weight_bold};")
+            return
         if self._stack > 0:
             self._stack_label.setText(f"${self._stack}")
             self._stack_label.setStyleSheet(f"""
                 color: {theme.colors.status_active};
+                font-weight: {theme.typography.weight_bold};
+            """)
+        elif getattr(self, "_all_in", False):
+            self._stack_label.setText("ALL-IN")
+            self._stack_label.setStyleSheet(f"""
+                color: {theme.colors.action_raise};
                 font-weight: {theme.typography.weight_bold};
             """)
         else:
@@ -270,6 +395,8 @@ class SeatWidget(QWidget):
 
     def set_action(self, action: str):
         """Set last action display."""
+        if self._eliminated:
+            return
         self._last_action = action
         self._action_label.setText(action)
         color = theme.get_action_color(action)
@@ -277,7 +404,7 @@ class SeatWidget(QWidget):
 
     def set_current(self, is_current: bool):
         """Set whether it's this player's turn."""
-        self._is_current = is_current
+        self._is_current = is_current and not self._eliminated
         self._refresh_badge()
 
     def set_active(self, is_active: bool):
@@ -308,12 +435,29 @@ class SeatWidget(QWidget):
             }}
         """)
 
+    def reveal_folded_cards(self, card1: str, card2: str):
+        """After the hand: show a folded player's cards face up, faded."""
+        from PyQt6.QtWidgets import QGraphicsOpacityEffect
+        for card, c in ((self._card1, card1), (self._card2, card2)):
+            card.set_card(c, face_up=True)
+            effect = QGraphicsOpacityEffect(card)
+            effect.setOpacity(0.5)
+            card.setGraphicsEffect(effect)
+            card.show()
+
     def clear(self):
         """Reset all displays."""
+        self.set_odds(None, None)
+        self._card1.setGraphicsEffect(None)
+        self._card2.setGraphicsEffect(None)
         self._card1.clear()
         self._card2.clear()
-        self._card1.show()
-        self._card2.show()
+        if getattr(self, "_eliminated", False):
+            self._card1.hide()          # out of the game: no cards from here on
+            self._card2.hide()
+        else:
+            self._card1.show()
+            self._card2.show()
 
         self._bet_label.setText("")
         self._action_label.setText("")
@@ -378,7 +522,6 @@ class SeatWidget(QWidget):
             color: {theme.colors.status_active};
             font-size: {theme.typography.size_xl}px;
             font-weight: {theme.typography.weight_bold};
-            text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
         """)
         self._win_label.show()
 

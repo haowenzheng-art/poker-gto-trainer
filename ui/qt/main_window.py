@@ -4,7 +4,8 @@ import math
 
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                               QMenuBar, QMenu, QStatusBar, QLabel,
-                              QSizePolicy, QComboBox, QPushButton)
+                              QSizePolicy, QComboBox, QPushButton, QMessageBox,
+                             QApplication)
 from PyQt6.QtCore import Qt, QRectF, QPointF, QTimer, QEasingCurve, QPropertyAnimation
 from PyQt6.QtGui import (QPainter, QColor, QBrush, QPen, QFont, QPainterPath,
                           QLinearGradient, QAction)
@@ -20,6 +21,7 @@ from PyQt6.QtWidgets import QGraphicsView, QGraphicsScene, QGraphicsPixmapItem
 from ui.qt.client import GameClient
 from ui.qt.shortcuts import ShortcutHandler
 from ui.qt.dialogs.bot_decision_dialog import BotDecisionDialog
+from ui.qt.dialogs.game_over_dialog import GameOverDialog
 from ui.qt.dialogs.settings_dialog import SettingsDialog
 from ui.qt.dialogs.hand_history_dialog import HandHistoryDialog
 from ui.qt.animations import AnimationManager
@@ -133,6 +135,10 @@ class TableSurface(QWidget):
             sx = ex - seat.width() / 2
             sy = ey - seat.height() / 2
 
+            # Keep the whole seat (including hole cards) inside the table area
+            sx = max(0, min(sx, w - seat.width()))
+            sy = max(0, min(sy, h - seat.height()))
+
             seat.move(int(sx), int(sy))
 
         # Board in center
@@ -207,8 +213,16 @@ class MainWindow(QMainWindow):
         self._stack_bb = self._settings.get("stack_bb", 100)
         self.gto_hints_enabled = self._settings.get("gto_hints_enabled", True)
 
+        # Readable tooltips everywhere (light text on a dark box)
+        app = QApplication.instance()
+        if app is not None and "QToolTip" not in app.styleSheet():
+            app.setStyleSheet(app.styleSheet() + """
+                QToolTip { background-color: #1e293b; color: #f1f5f9; border: 1px solid #475569;
+                           border-radius: 4px; padding: 6px 10px; font-size: 12px; }""")
+
         self._client = GameClient(num_players=self._num_players,
                                    stack_bb=self._stack_bb)
+        self._client.set_rebuy(self._settings.get("rebuy_enabled", False))
 
         # Initialize database session for recording decisions
         self._session = GameSession(num_players=self._num_players,
@@ -216,6 +230,9 @@ class MainWindow(QMainWindow):
 
         # Initialize panels before setup_ui
         self._gto_panel = GTOPanel()
+        # H button goes through the same toggle as the H key / menu
+        self._gto_panel._toggle_btn.clicked.disconnect()
+        self._gto_panel._toggle_btn.clicked.connect(self._toggle_gto_hints)
         self._stats_panel = StatsPanel()
         self._stats_panel.hide()
 
@@ -249,6 +266,111 @@ class MainWindow(QMainWindow):
         # Initial GTO panel state
         if not self.gto_hints_enabled:
             self._gto_panel.toggle_visibility()
+
+        # Offer to resume a saved game once the window is up
+        if GameClient.has_saved_game():
+            QTimer.singleShot(300, self._offer_resume)
+
+    # ---- save / resume -------------------------------------------------
+
+    def closeEvent(self, event):
+        """Ask to save the game (if one is going) before closing."""
+        if getattr(self, "_skip_save_prompt", False) or not self._client.has_game():
+            event.accept()
+            return
+        answer = QMessageBox.question(
+            self, "Save game?",
+            "Save this game so you can resume it next time?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Yes)
+        if answer == QMessageBox.StandardButton.Cancel:
+            event.ignore()
+            return
+        self._bot_delay_timer.stop()
+        if answer == QMessageBox.StandardButton.Yes:
+            try:
+                self._client.save_game()
+            except Exception as e:
+                QMessageBox.warning(self, "Save failed", f"Couldn't save the game:\n{e}")
+                event.ignore()
+                return
+        else:
+            GameClient.delete_saved_game()  # don't offer an older save next time
+        event.accept()
+
+    def _offer_resume(self):
+        answer = QMessageBox.question(
+            self, "Resume game?",
+            "You have a saved game. Load it and pick up where you left off?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes)
+        if answer != QMessageBox.StandardButton.Yes:
+            GameClient.delete_saved_game()
+            return
+        if not self._client.load_game():
+            GameClient.delete_saved_game()
+            QMessageBox.warning(self, "Couldn't load",
+                                "The saved game couldn't be loaded, so it was removed.")
+            return
+        self._client.set_rebuy(self._rebuy_action.isChecked())  # menu setting wins
+        self._restore_table_view()
+        self._client.resume()
+
+    def _restore_table_view(self):
+        """Redraw the table from the loaded game state (no deal animations)."""
+        c = self._client
+        state = c._table.state
+        self._num_players = c._num_players
+        self._stack_bb = c._stack_bb
+        for combo, text in ((self._table_combo, None), (self._stack_combo, f"{self._stack_bb}bb")):
+            combo.blockSignals(True)
+            if text is None:
+                combo.setCurrentIndex(0 if self._num_players == 6 else 1)
+            else:
+                combo.setCurrentText(text)
+            combo.blockSignals(False)
+        self._6max_action.setChecked(self._num_players == 6)
+        self._9max_action.setChecked(self._num_players == 9)
+        self._table_surface.setup_seats(self._num_players)
+        self._init_seats_display()
+        for chip_stack in self._table_surface._chip_widgets.values():
+            chip_stack.set_amount(0)
+            chip_stack.hide()
+
+        self._game_started = True
+        seats = self._table_surface.get_seats()
+        hand_over = state.is_hand_over
+        for p in state.players:
+            if p.seat >= len(seats):
+                continue
+            seat = seats[p.seat]
+            seat.clear()
+            seat.set_player(name=p.name, stack=p.stack,
+                            position=c._table.get_position_name(p.seat), is_hero=p.is_human)
+            seat.set_eliminated(getattr(p, "is_eliminated", False))
+            if not p.is_active:
+                seat.set_active(False)
+                seat.set_folded(True)
+            elif p.hand:
+                seat.set_cards(c._card_str(p.hand[0]), c._card_str(p.hand[1]),
+                               face_up=p.is_human)
+            if p.current_bet > 0 and not hand_over:
+                self._animation_manager.show_bet_chips(p.seat, p.current_bet, "bet")
+        for seat_idx, text in c.last_actions().items():
+            if seat_idx < len(seats) and not seats[seat_idx]._is_folded:
+                seats[seat_idx].set_action(text)
+
+        self._btn_run_out.setVisible(False)
+        if hand_over:
+            self._btn_next_hand.setText("Next Hand")
+            self._btn_next_hand.setVisible(True)
+            self._status_label.setText("Game resumed - hand over")
+        else:
+            self._btn_next_hand.setVisible(False)
+            self._status_label.setText("Game resumed")
+        self._status_label.setStyleSheet("color: #2ecc71;")
+        self.statusBar().showMessage(f"Resumed saved game - hand #{c._table.hand_number}", 5000)
 
     def _setup_menu(self):
         menubar = self.menuBar()
@@ -289,6 +411,15 @@ class MainWindow(QMainWindow):
         settings_menu.addAction(self._6max_action)
         settings_menu.addAction(self._9max_action)
 
+        settings_menu.addSeparator()
+        self._rebuy_action = QAction("Rebuy When Busted", self)
+        self._rebuy_action.setCheckable(True)
+        self._rebuy_action.setChecked(self._settings.get("rebuy_enabled", False))
+        self._rebuy_action.setToolTip("On: busted players buy back in. Off: they're out, "
+                                      "and the game ends when you bust or you're the last one left.")
+        self._rebuy_action.toggled.connect(self._on_rebuy_toggled)
+        settings_menu.addAction(self._rebuy_action)
+
         # View menu
         view_menu = menubar.addMenu("&View")
 
@@ -314,6 +445,26 @@ class MainWindow(QMainWindow):
         self._stats_toggle_action.setChecked(False)
         self._stats_toggle_action.triggered.connect(self._toggle_stats_panel)
         view_menu.addAction(self._stats_toggle_action)
+
+        view_menu.addSeparator()
+
+        last_decisions_action = QAction("&Bot Decisions (Last Hand)", self)
+        last_decisions_action.setShortcut("Ctrl+B")
+        last_decisions_action.triggered.connect(self._show_last_bot_decisions)
+        view_menu.addAction(last_decisions_action)
+
+        self._bot_popup_action = QAction("Show Bot Decisions After Every Hand", self)
+        self._bot_popup_action.setCheckable(True)
+        self._bot_popup_action.setChecked(self._settings.get("show_bot_decisions", False))
+        self._bot_popup_action.toggled.connect(self._on_bot_popup_toggled)
+        view_menu.addAction(self._bot_popup_action)
+
+        view_menu.addSeparator()
+        self._hole_cam_action = QAction("&Hole Cam Odds (All Hands)", self)
+        self._hole_cam_action.setShortcut("O")
+        self._hole_cam_action.setCheckable(True)
+        self._hole_cam_action.toggled.connect(lambda on: self._hole_cam_btn.setChecked(on))
+        view_menu.addAction(self._hole_cam_action)
 
     def _setup_ui(self):
         central = QWidget()
@@ -344,9 +495,24 @@ class MainWindow(QMainWindow):
         selector_bar.addWidget(stack_label)
         self._stack_combo = QComboBox()
         self._stack_combo.addItems(["100bb", "250bb", "400bb", "20bb"])
+        self._stack_combo.setCurrentText(f"{self._stack_bb}bb")  # show the saved choice
         self._stack_combo.setFixedWidth(80)
         self._stack_combo.currentTextChanged.connect(self._on_stack_changed)
         selector_bar.addWidget(self._stack_combo)
+
+        # Hole cam: every player's real odds. A training "cheat", so it is off by
+        # default and never remembered between sessions.
+        selector_bar.addSpacing(16)
+        self._hole_cam_btn = QPushButton("👁 Hole Cam")
+        self._hole_cam_btn.setCheckable(True)
+        self._hole_cam_btn.setToolTip("Show every player's real odds of winning (O).\n"
+                                      "The game can see all the cards - you can't. Off by default.")
+        self._hole_cam_btn.setStyleSheet(
+            "QPushButton { background-color: #2c3e50; color: #bdc3c7; border: 1px solid #4a5f78; "
+            "border-radius: 4px; padding: 2px 10px; font-size: 11px; }"
+            "QPushButton:checked { background-color: #8e44ad; color: white; border-color: #a569bd; }")
+        self._hole_cam_btn.toggled.connect(self._on_hole_cam_toggled)
+        selector_bar.addWidget(self._hole_cam_btn)
         selector_bar.addStretch()
 
         self._status_label = QLabel("Ready")
@@ -383,15 +549,31 @@ class MainWindow(QMainWindow):
         bottom_row.addWidget(self._action_buttons, stretch=1)
 
         self._btn_next_hand = QPushButton("Next Hand")
-        self._btn_next_hand.setFixedSize(100, 38)
-        self._btn_next_hand.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        self._btn_next_hand.setFixedSize(100, 26)
+        self._btn_next_hand.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
         self._btn_next_hand.setStyleSheet(
             "QPushButton { background-color: #2980b9; color: white; border-radius: 4px; }"
             "QPushButton:hover { background-color: #3498db; }"
         )
         self._btn_next_hand.clicked.connect(self._on_next_hand)
-        self._btn_next_hand.setVisible(False)
-        bottom_row.addWidget(self._btn_next_hand)
+        # Before the first hand this button starts a new game
+        self._game_started = False
+        self._btn_next_hand.setText("New Game")
+        self._btn_next_hand.setVisible(True)
+        # Sits on the bet-size row after Set, so the big action buttons never resize
+        self._action_buttons.add_row_button(self._btn_next_hand, gap=12)
+
+        # After a hand that ended before the river: deal the rest of the board
+        self._btn_run_out = QPushButton("Run It Out")
+        self._btn_run_out.setFixedSize(100, 26)
+        self._btn_run_out.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
+        self._btn_run_out.setStyleSheet(
+            "QPushButton { background-color: #d35400; color: white; border-radius: 4px; }"
+            "QPushButton:hover { background-color: #e67e22; }"
+        )
+        self._btn_run_out.clicked.connect(self._on_run_out)
+        self._btn_run_out.setVisible(False)
+        self._action_buttons.add_row_button(self._btn_run_out, gap=6)
 
         main_layout.addLayout(bottom_row)
 
@@ -425,6 +607,9 @@ class MainWindow(QMainWindow):
         self._client.hand_started.connect(self._on_hand_started)
         self._client.hand_ended.connect(self._on_hand_ended)
         self._client.bot_deciding.connect(self._on_bot_deciding)
+        self._client.game_over.connect(self._on_game_over)
+        self._client.allin_reveal.connect(self._on_allin_reveal)
+        self._client.odds_updated.connect(self._on_odds_updated)
         self._client.bot_action.connect(self._on_bot_action)
         self._client.player_folded.connect(self._on_player_folded)
 
@@ -442,7 +627,8 @@ class MainWindow(QMainWindow):
         self._action_buttons.call_clicked.connect(
             lambda amt: self._client.process_hero_action(Action(ActionType.CALL, amt)))
         self._action_buttons.raise_clicked.connect(
-            lambda amt: self._client.process_hero_action(Action(ActionType.RAISE, amt)))
+            lambda amt: self._client.process_hero_action(Action(
+                ActionType.BET if self._action_buttons._current_bet == 0 else ActionType.RAISE, amt)))
         self._action_buttons.all_in_clicked.connect(
             lambda: self._client.process_hero_action(Action(ActionType.ALL_IN, 0)))
 
@@ -499,7 +685,9 @@ class MainWindow(QMainWindow):
             seats[i].hide()
 
     def _on_new_game(self):
+        self._game_started = True
         self._btn_next_hand.setVisible(False)
+        self._btn_run_out.setVisible(False)
 
         # 清除所有筹码
         for chip_stack in self._table_surface._chip_widgets.values():
@@ -524,13 +712,94 @@ class MainWindow(QMainWindow):
         self._init_seats_display()
         self._client.set_num_players(num_players)
 
+    def _show_last_bot_decisions(self):
+        info = getattr(self, "_last_hand_info", None)
+        if not info or not info.get("decisions"):
+            self.statusBar().showMessage("No bot decisions to show yet - finish a hand first")
+            return
+        dlg = BotDecisionDialog(info, self)
+        dlg.show()
+
+    def _on_hole_cam_toggled(self, on: bool):
+        if self._hole_cam_action.isChecked() != on:
+            self._hole_cam_action.setChecked(on)
+        self._client.set_hole_cam(on)
+        if not on:
+            for seat in self._table_surface.get_seats():
+                seat.set_odds(seat._odds_known, None, seat._odds_players)
+
+    def _on_odds_updated(self, info: dict):
+        """Odds badges on the cards: the player's own view, plus hole cam if on."""
+        known = info.get("known") or {}
+        cam = info.get("cam") if self._hole_cam_btn.isChecked() else None
+        players = info.get("players", 2)
+        for i, seat in enumerate(self._table_surface.get_seats()):
+            seat.set_odds(known.get(i), (cam or {}).get(i), players)
+
+    def _on_rebuy_toggled(self, checked: bool):
+        self._settings["rebuy_enabled"] = checked
+        save_settings(self._settings)
+        self._client.set_rebuy(checked)
+        self.statusBar().showMessage(
+            "Rebuys on: busted players buy back in at the next hand" if checked else
+            "Rebuys off: busted players are out - last one standing wins", 5000)
+
+    def _on_game_over(self, info: dict):
+        """Rebuys off and the game is decided: show the result after a beat."""
+        self._game_started = False
+        self._btn_next_hand.setText("New Game")
+        self._btn_next_hand.setVisible(True)
+        self._btn_run_out.setVisible(False)
+        self._action_buttons.disable_all()
+        won = info.get("won")
+        self._status_label.setText("You won the game!" if won else "You're out - game over")
+        self._status_label.setStyleSheet("color: #f1c40f;" if won else "color: #e74c3c;")
+        GameClient.delete_saved_game()
+        QTimer.singleShot(1500, lambda: self._show_game_over(info))
+
+    def _show_game_over(self, info: dict):
+        dlg = GameOverDialog(info, self)
+        if dlg.exec():
+            self._on_new_game()
+
+    def _on_bot_popup_toggled(self, checked: bool):
+        self._settings["show_bot_decisions"] = checked
+        save_settings(self._settings)
+
+    def _on_run_out(self):
+        """Deal the remaining board cards after the hand is over (display only)."""
+        self._btn_run_out.setVisible(False)
+        result = self._client.run_it_out()
+        if not result:
+            return
+        board = self._table_surface.get_board()
+        board.set_community_cards(result["board"])
+        board.set_street("river")
+        if result["hero_hand"]:
+            self.statusBar().showMessage(
+                f"Run out: {' '.join(result['board'])} | You would have had: {result['hero_hand']}")
+
     def _on_next_hand(self):
+        if not self._game_started:
+            self._on_new_game()
+            return
         self._btn_next_hand.setVisible(False)
+        self._btn_run_out.setVisible(False)
         self._client.start_hand()
 
     def _on_stack_changed(self, stack_depth: str):
+        """Starting stack for new games (it used to only relabel the seats)."""
         self._stack_bb = int(stack_depth.replace("bb", ""))
-        self._init_seats_display()
+        if not hasattr(self, "_client"):
+            return
+        self._client.set_stack_bb(self._stack_bb)
+        self._settings["stack_bb"] = self._stack_bb
+        save_settings(self._settings)
+        if getattr(self, "_game_started", False):
+            self.statusBar().showMessage(
+                f"Stack set to {stack_depth} - it applies when you start a new game (File > New Game)", 6000)
+        else:
+            self._init_seats_display()
 
     def _toggle_gto_hints(self):
         """Toggle GTO hints display and persist to settings."""
@@ -621,6 +890,11 @@ class MainWindow(QMainWindow):
 
         can_all_in = any(a[0] == "all_in" for a in available)
         pot = info.get("pot", 0)
+        hero_bet = info.get("hero_bet", 0)
+        if min_raise > 0 and "hero_stack" in info:
+            # The engine only lists min and a suggested pot-size raise; the real
+            # maximum is everything the hero has (raise-to total).
+            max_raise = max(max_raise, hero_bet + info["hero_stack"])
         self._action_buttons.set_actions(
             can_fold=True,
             can_check=has_check,
@@ -629,6 +903,8 @@ class MainWindow(QMainWindow):
             max_raise=max_raise,
             can_all_in=can_all_in,
             pot=pot,
+            current_bet=info.get("current_bet", 0),
+            hero_bet=hero_bet,
         )
         self._status_label.setText("Your turn")
         self._status_label.setStyleSheet("color: #f1c40f; font-weight: bold;")
@@ -639,12 +915,8 @@ class MainWindow(QMainWindow):
         )
 
         # Update GTO panel only if hints enabled
-        if self.gto_hints_enabled:
-            gto_hint = info.get("gto_hint")
-            if gto_hint:
-                self._gto_panel.update_strategy(gto_hint)
-        else:
-            self._gto_panel.update_strategy(None)
+        # Always give the panel the latest hint; the H toggle only controls visibility
+        self._gto_panel.update_strategy(info.get("gto_hint"))
 
     def _on_hand_started(self, info: dict):
         self.statusBar().showMessage(f"Hand #{info.get('hand_number', '?')}")
@@ -658,11 +930,21 @@ class MainWindow(QMainWindow):
 
     def _on_hand_ended(self, info: dict):
         self._action_buttons.disable_all()
+        self._btn_next_hand.setText("Next Hand")
         self._btn_next_hand.setVisible(True)
+        board_len = len(self._client.get_state_snapshot().get("community_cards", []))
+        self._btn_run_out.setVisible(board_len < 5)
         winner = info.get("winner", "?")
         pot = info.get("pot_size", 0)
         hero_change = info.get("hero_stack_change", 0)
-        self._status_label.setText(f"Hand over: {winner} wins ${pot}")
+        winnings = info.get("winnings") or {}
+        names = {p["seat"]: p["name"] for p in self._client.get_state_snapshot().get("players", [])}
+        hand = f" ({info['hand_name']})" if info.get("hand_name") else ""
+        if len(winnings) > 1:
+            parts = ", ".join(f"{names.get(s, s)} ${a}" for s, a in winnings.items())
+            self._status_label.setText(f"Split pot: {parts}{hand}")
+        else:
+            self._status_label.setText(f"Hand over: {winner} wins ${pot}{hand}")
         self._status_label.setStyleSheet(
             "color: #2ecc71;" if hero_change >= 0 else "color: #e74c3c;")
         self.statusBar().showMessage(
@@ -674,10 +956,10 @@ class MainWindow(QMainWindow):
         if self._stats_panel.isVisible():
             self._update_stats_panel()
 
-        # Show bot decision review dialog
-        if info.get("decisions"):
-            dlg = BotDecisionDialog(info, self)
-            dlg.show()
+        # Bot decision review: kept for View > Bot Decisions; pops up only if enabled
+        self._last_hand_info = info
+        if info.get("decisions") and self._bot_popup_action.isChecked():
+            self._show_last_bot_decisions()
 
     def _on_bot_deciding(self, seat: int):
         seats = self._table_surface.get_seats()
@@ -725,6 +1007,12 @@ class MainWindow(QMainWindow):
 
         self._animation_manager.deal_card(seat, card_index, card_str)
 
+        # Hero's own cards are shown face up as they arrive
+        seats = self._table_surface.get_seats()
+        if seat < len(seats) and seats[seat]._is_hero:
+            card = seats[seat]._card1 if card_index == 0 else seats[seat]._card2
+            card.set_card(card_str, face_up=True)
+
     def _on_chips_bet(self, info: dict):
         """Handle chips bet signal - show chips with animation."""
         seat = info["seat"]
@@ -749,14 +1037,37 @@ class MainWindow(QMainWindow):
 
     def _on_winner_collects_pot(self, info: dict):
         """Handle winner collects pot signal - animate chips collection."""
-        winner_seat = info["winner_seat"]
-        amount = info["amount"]
+        winnings = info.get("winnings") or {info["winner_seat"]: info["amount"]}
+        seats = self._table_surface.get_seats()
+        for s in seats:                 # no bet chips left beside anyone once the pot is awarded
+            s.clear_chips()
+        for i, (seat, amount) in enumerate(winnings.items()):
+            if i == 0:
+                self._animation_manager.collect_chips_by_winner(seat, amount)
+            elif seat < len(seats):
+                seats[seat].show_win_animation(f"+${amount}")
 
-        self._animation_manager.collect_chips_by_winner(winner_seat, amount)
+    def _on_allin_reveal(self, cards: dict):
+        """All-in before the river: flip the players' cards before the board runs out."""
+        seats = self._table_surface.get_seats()
+        self._revealed_seats = set(cards)
+        self._action_buttons.disable_all()
+        self._gto_panel.update_strategy(None)
+        self._status_label.setText("All-in - running it out")
+        self.statusBar().showMessage("All-in - dealing the rest of the board")
+        self._status_label.setStyleSheet("color: #f39c12;")
+        for seat, (c1, c2) in cards.items():
+            if seat < len(seats):
+                seats[seat]._card1.set_card(c1, face_up=False)
+                seats[seat]._card2.set_card(c2, face_up=False)
+                QTimer.singleShot(150, lambda s=seat: self._animation_manager.flip_card(s, 0))
+                QTimer.singleShot(300, lambda s=seat: self._animation_manager.flip_card(s, 1))
 
     def _on_showdown_cards(self, info: dict):
         """Handle showdown cards signal - reveal all cards with animations."""
-        bot_cards = info.get("bot_cards", {})
+        revealed = getattr(self, "_revealed_seats", set())
+        self._revealed_seats = set()
+        bot_cards = {s: c for s, c in info.get("bot_cards", {}).items() if s not in revealed}
         hero_cards = info.get("hero_cards")
 
         seats = self._table_surface.get_seats()
@@ -765,8 +1076,10 @@ class MainWindow(QMainWindow):
         for seat, cards in bot_cards.items():
             if seat < len(seats):
                 seat_widget = seats[seat]
-                # Only reveal if bot didn't fold
-                if not seat_widget._is_folded:
+                if seat_widget._is_folded:
+                    # Folded hands are shown face up but faded
+                    seat_widget.reveal_folded_cards(cards[0], cards[1])
+                else:
                     seat_widget._card1.set_card(cards[0], face_up=False)
                     seat_widget._card2.set_card(cards[1], face_up=False)
                     # Flip animations with slight delay
@@ -776,7 +1089,9 @@ class MainWindow(QMainWindow):
         # Reveal hero cards
         if hero_cards:
             hero_seat = 0  # Assuming hero is seat 0
-            if hero_seat < len(seats):
+            if hero_seat < len(seats) and seats[hero_seat]._is_folded:
+                seats[hero_seat].reveal_folded_cards(hero_cards[0], hero_cards[1])
+            elif hero_seat < len(seats):
                 seat_widget = seats[hero_seat]
                 seat_widget._card1.set_card(hero_cards[0], face_up=False)
                 seat_widget._card2.set_card(hero_cards[1], face_up=False)
@@ -817,9 +1132,13 @@ class MainWindow(QMainWindow):
             if seat_idx < len(seats):
                 seat = seats[seat_idx]
                 old_stack = seat._stack
-                seat.set_stack(p.get("stack", 0))
+                # No chips left but still in the hand = all-in, not bust
+                seat.set_stack(p.get("stack", 0),
+                               all_in=(p.get("is_active", True)
+                                       and not state.get("is_hand_over", False)))
                 seat.set_bet(p.get("current_bet", 0))
                 seat.set_active(p.get("is_active", True))
+                seat.set_eliminated(p.get("is_eliminated", False))
                 is_current = (p["seat"] == state.get("current_seat") and
                               not state.get("is_hand_over", False))
                 seat.set_current(is_current)
@@ -835,7 +1154,7 @@ class MainWindow(QMainWindow):
                 if pos:
                     seat._pos_badge.setText(pos)
                 # Show hero's cards
-                if p.get("is_human") and p.get("hand"):
+                if p.get("is_human") and p.get("hand") and not self._client._dealing_cards:
                     c1, c2 = p["hand"]
                     seat.set_cards(c1, c2, face_up=True)
 
